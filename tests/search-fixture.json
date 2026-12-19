@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "keyword": "通勤保温杯",
+  "page": 1,
+  "pages": [
+    1
+  ],
+  "sort": "综合",
+  "capturedAt": "2026-01-01T12:00:00Z",
+  "products": [
+    {
+      "id": "000123456789012345",
+      "platform": "淘宝",
+      "shop": "杯子甲店",
+      "title": "模拟通勤杯 A",
+      "price": 79,
+      "salesText": "120人付款",
+      "imageUrl": "https://example.invalid/cup-a.jpg"
+    },
+    {
+      "id": "000400000000000078",
+      "platform": "天猫",
+      "shop": "杯子乙店",
+      "title": "模拟通勤杯 B",
+      "price": 89,
+      "salesText": "收货人数未知"
+    }
+  ]
+}

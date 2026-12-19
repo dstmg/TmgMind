@@ -1,0 +1,190 @@
+.imp-box {
+  width: min(915px, 95vw);
+}
+.imp-top {
+  padding: 16px 24px 6px;
+}
+.imp-body {
+  grid-template-columns: minmax(276px, 38%) minmax(0, 1fr);
+}
+.imp-source,
+.imp-preview {
+  max-height: min(66dvh, 660px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.imp-preview {
+  display: block;
+}
+.imp-source .imp-file {
+  margin: 8px 0 12px;
+  height: 44px;
+  min-width: 0;
+}
+.imp-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imp-picker,
+.imp-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  height: 34px;
+  color: #45607f;
+}
+.imp-picker {
+  margin: 0 0 9px;
+}
+.imp-picker select {
+  width: calc(100% - 60px);
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.imp-check {
+  justify-content: flex-start;
+  min-height: 24px;
+  flex-wrap: nowrap;
+  height: auto;
+  margin: 7px 0 10px;
+  cursor: pointer;
+}
+.imp-check input {
+  accent-color: var(--blue);
+}
+.imp-loaded textarea {
+  height: clamp(60px, 10dvh, 92px);
+  margin: 4px 0;
+}
+.imp-body .imp-reset {
+  font-size: 12px;
+  margin-left: auto;
+  color: var(--blue);
+  padding: 0 4px;
+  min-height: 22px;
+}
+.imp-body .imp-hint,
+.imp-body .imp-warn,
+.imp-body [role='alert'] {
+  margin: 4px 0 8px;
+  padding: 5px 8px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  border-radius: 5px;
+}
+.imp-body .imp-hint {
+  color: #2459a8;
+  background: #f0f6ff;
+}
+.imp-body .imp-warn,
+.imp-body [role='alert'] {
+  color: #a84a08;
+  background: #fff6e9;
+}
+.imp-cols,
+.imp-tree {
+  scrollbar-width: thin;
+  min-height: 0;
+}
+.imp-cols {
+  max-height: 184px;
+}
+.imp-cols select.yz-field {
+  width: 176px;
+  max-width: 53%;
+}
+.imp-cols > div {
+  min-height: 46px;
+  padding: 4px 4px;
+}
+.imp-tree {
+  max-height: 24dvh;
+}
+.imp-preview .imp-summary {
+  font-size: 13px;
+  font-weight: 500;
+}
+.imp-body .imp-totals {
+  font-size: 12px;
+  color: #4a617e;
+  line-height: 1.9;
+  background: #f6f9fd;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin: 4px 0 8px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.imp-totals b {
+  font-size: 13px;
+  color: #223a5d;
+}
+.imp-bottom .imp-refresh {
+  margin-left: auto;
+  color: var(--blue);
+  border: 1px solid #bed5ff;
+}
+.imp-bottom .imp-refresh + .blue {
+  margin-left: 0;
+}
+.imp-bottom button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  .imp-loaded .imp-source {
+    padding-bottom: 8px;
+  }
+  .imp-loaded .imp-source > p:first-child {
+    display: none;
+  }
+  .imp-loaded .imp-check {
+    margin: 2px 0 6px;
+  }
+  .imp-loaded textarea {
+    height: 48px;
+    min-height: 0;
+  }
+  .imp-picker {
+    margin-bottom: 3px;
+  }
+  .imp-loaded .imp-file {
+    margin: 4px 0 8px;
+  }
+  .imp-loaded .imp-preview {
+    padding-top: 6px;
+  }
+
+  .imp-source,
+  .imp-preview {
+    max-height: none;
+    padding: 12px 15px;
+  }
+  .imp-tabs button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .imp-body .imp-file {
+    min-height: 34px;
+    height: auto;
+  }
+  .imp-bottom {
+    gap: 4px;
+  }
+  .imp-bottom button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .imp-body {
+    max-height: 60dvh;
+  }
+  .imp-cols > div {
+    gap: 6px;
+  }
+  .imp-top {
+    padding: 12px;
+  }
+}

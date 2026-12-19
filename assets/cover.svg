@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="520" viewBox="0 0 1440 520" role="img" aria-labelledby="title desc">
+  <title id="title">电商思维导图</title>
+  <desc id="desc">店铺节点连接趋势图、商品标签和任务清单。商品分析、推广诊断、运营复盘。电商腿毛哥 · 运营之旅。</desc>
+  <defs>
+    <radialGradient id="sky" cx=".32" cy=".17" r=".87">
+      <stop stop-color="#8ad7ff"/><stop offset=".48" stop-color="#47a4ff"/><stop offset="1" stop-color="#2477f6"/>
+    </radialGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#65caff"/><stop offset=".42" stop-color="#278cff"/><stop offset="1" stop-color="#0953df"/>
+    </linearGradient>
+    <linearGradient id="deep" x2="0" y2="1">
+      <stop stop-color="#287af0"/><stop offset="1" stop-color="#033eac"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#94c1f7"/><stop offset=".15" stop-color="#daeaff"/><stop offset=".79" stop-color="#a6cfff"/><stop offset="1" stop-color="#6ca4f4"/>
+    </linearGradient>
+    <linearGradient id="paper" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff"/><stop offset=".53" stop-color="#f8fbff"/><stop offset="1" stop-color="#e2efff"/>
+    </linearGradient>
+    <linearGradient id="tangerine" x1=".2" y1="0" x2=".4" y2="1">
+      <stop stop-color="#ffde67"/><stop offset=".4" stop-color="#ffa31d"/><stop offset="1" stop-color="#ff6c06"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ff9a1f"/><stop offset="1" stop-color="#f54807"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2=".75" y2="1">
+      <stop stop-color="#50edd6"/><stop offset="1" stop-color="#00a99a"/>
+    </linearGradient>
+    <filter id="lift" x="-.4" y="-.35" width="1.9" height="1.95" color-interpolation-filters="sRGB">
+      <feDropShadow dx="3" dy="13" stdDeviation="11" flood-color="#063185" flood-opacity=".43"/>
+    </filter>
+    <filter id="detail" x="-.4" y="-.45" width="1.9" height="2.1" color-interpolation-filters="sRGB">
+      <feDropShadow dx="1" dy="5" stdDeviation="3" flood-color="#083787" flood-opacity=".22"/>
+    </filter>
+    <g id="card">
+      <rect y="7" width="127" height="98" rx="23" fill="url(#edge)"/>
+      <rect width="127" height="98" rx="23" fill="url(#paper)" stroke="white" stroke-width="2.5"/>
+    </g>
+    <path id="branch" d="M209 264H343M281 264V151Q281 116 316 116H345M281 264V377Q281 412 316 412H345"/>
+  </defs>
+  <path fill="white" d="M0 0H1440V520H0Z"/>
+  <circle cx="278" cy="277" r="259" fill="url(#sky)"/>
+  <g transform="rotate(-5 276 264)">
+    <g stroke-linecap="round" fill="none" filter="url(#detail)">
+      <use href="#branch" stroke="#1465cd" stroke-width="22" y="6"/>
+      <use href="#branch" stroke="#b6d9ff" stroke-width="21" y="2"/>
+      <use href="#branch" stroke="#fff" stroke-width="16"/>
+      <circle cx="281" cy="264" r="14" fill="white"/>
+      <circle cx="281" cy="264" r="7" fill="#4c9eff"/>
+    </g>
+    <g transform="translate(58 179)" filter="url(#lift)">
+      <rect y="11" width="185" height="168" rx="41" fill="url(#deep)"/>
+      <rect width="185" height="168" rx="41" fill="url(#blue)" stroke="#b4e5ff" stroke-width="3"/>
+      <path d="M15 46Q15 12 48 12H131" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5" opacity=".42"/>
+      <g filter="url(#detail)">
+        <rect x="36" y="63" width="113" height="79" rx="12" fill="url(#edge)"/>
+        <rect x="36" y="57" width="113" height="79" rx="12" fill="url(#paper)"/>
+        <rect x="48" y="88" width="48" height="34" rx="6" fill="url(#blue)"/>
+        <path d="M56 112L74 94M69 114L83 100" stroke="#bcf5ff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <path d="M105 136V93Q105 88 110 88H132Q137 88 137 93V136" fill="url(#blue)"/>
+        <circle cx="113" cy="114" r="3" fill="white"/>
+        <g filter="url(#detail)">
+          <path d="M45 37H140L160 69H25Z" fill="#fff9ee"/>
+          <path d="M45 37H64L52 69H25ZM83 37H102L106 69H79ZM121 37H140L160 69H133Z" fill="url(#tangerine)"/>
+          <path d="M25 69Q25 99 52 86Q65 98 79 86Q92 98 106 86Q119 98 133 86Q160 99 160 69Z" fill="#df5205" opacity=".2"/>
+          <path d="M25 68H52V74A13.5 13.5 0 0 1 25 74ZM79 68H106V74A13.5 13.5 0 0 1 79 74ZM133 68H160V74A13.5 13.5 0 0 1 133 74Z" fill="url(#red)"/>
+          <path d="M52 68H79V74A13.5 13.5 0 0 1 52 74ZM106 68H133V74A13.5 13.5 0 0 1 106 74Z" fill="url(#paper)"/>
+          <rect x="43" y="27" width="99" height="15" rx="7.5" fill="url(#tangerine)"/>
+          <path d="M51 30H133" stroke="#fff0bf" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(328 66)" filter="url(#lift)">
+      <use href="#card"/>
+      <g filter="url(#detail)">
+        <rect x="25" y="54" width="17" height="24" rx="5" fill="url(#blue)"/>
+        <rect x="55" y="43" width="17" height="35" rx="5" fill="url(#blue)"/>
+        <rect x="85" y="30" width="17" height="48" rx="5" fill="url(#blue)"/>
+        <path d="M27 43L53 27L69 31L98 13" fill="none" stroke="url(#tangerine)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g transform="translate(348 215)" filter="url(#lift)">
+      <use href="#card"/>
+      <g transform="translate(64 47) rotate(-35)" filter="url(#detail)">
+        <path d="M-38 -15Q-38 -25 -28 -25H11L37 -5Q43 0 37 6L11 26H-28Q-38 26 -38 16Z" fill="url(#red)" transform="translate(-2 3)"/>
+        <path d="M-38 -15Q-38 -25 -28 -25H11L37 -5Q43 0 37 6L11 26H-28Q-38 26 -38 16Z" fill="url(#tangerine)" stroke="#ffb741" stroke-width="1.5"/>
+        <circle cx="22" r="5.5" fill="#fff"/>
+        <path d="M-24 -12L-12 1L0 -12M-12 1V14M-22 1H-2M-22 8H-2" fill="none" stroke="white" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+    <g transform="translate(328 362)" filter="url(#lift)">
+      <use href="#card"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8" filter="url(#detail)">
+        <path d="M22 32L30 40L46 22M22 64L30 72L46 54" stroke="url(#mint)"/>
+        <path d="M61 33H103M61 65H89" stroke="url(#blue)"/>
+      </g>
+    </g>
+  </g>
+  <g fill="#ffb21b" stroke="#fff" stroke-width="5" stroke-linejoin="round">
+    <path d="M464 72L477 30Q480 21 488 25L499 30Q505 34 500 41L477 78Q466 86 464 72Z"/>
+    <path d="M493 93L531 67Q539 63 542 70L547 81Q551 90 542 92L498 106Q485 105 493 93Z"/>
+  </g>
+  <g text-anchor="middle" font-family="Microsoft YaHei UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <text x="979" y="221" font-size="126" font-weight="900" letter-spacing="2" fill="#032447" stroke="#032447" stroke-width="3" stroke-linejoin="round">电商思维导图</text>
+    <rect x="589" y="266" width="780" height="88" rx="44" fill="#deedff"/>
+    <text x="979" y="326" font-size="43" letter-spacing="2" font-weight="700" fill="#154a8c">商品分析 · 推广诊断 · 运营复盘</text>
+    <path d="M651 420H773M1185 420H1307" stroke="#a2b5ca" stroke-width="4" stroke-linecap="round"/>
+    <text x="979" y="432" font-size="33" letter-spacing="1" font-weight="600" fill="#475e77">电商腿毛哥 · 运营之旅</text>
+  </g>
+</svg>

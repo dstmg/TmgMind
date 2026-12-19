@@ -1,0 +1,109 @@
+.rich-editor {
+  position: absolute;
+  z-index: 7;
+  width: 336px;
+  max-width: calc(100% - 12px);
+  max-height: calc(100% - 12px);
+  overflow: auto;
+  background: white;
+  padding: 8px;
+  border: 1px solid #96bdfa;
+  border-radius: 12px;
+  box-shadow:
+    0 9px 32px #213d701c,
+    0 2px 8px #264c7e10;
+}
+.rich-tools,
+.rich-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.rich-tools {
+  padding: 0 1px 7px;
+}
+.rich-editor button {
+  color: #405474;
+  width: 27px;
+  height: 27px;
+  border-radius: 6px;
+}
+.rich-editor button[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--soft);
+}
+.rich-editor select {
+  padding: 3px;
+  font-size: 12px;
+  width: 55px;
+  height: 26px;
+  cursor: pointer;
+}
+.rich-editor .rich-swatch {
+  width: 21px;
+}
+.rich-swatch span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+.rich-tools input[type='color'] {
+  width: 25px;
+  height: 23px;
+  cursor: pointer;
+  padding: 0 1px;
+}
+.rich-tools :is(select, input):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rich-editor .edit {
+  display: block;
+  position: static;
+  width: 100%;
+  height: 65px;
+  min-height: 50px;
+  max-height: 190px;
+  border: 1px solid #b6cdf0;
+  border-radius: 6px;
+  box-shadow: none;
+  color: #1f3453;
+  padding: 8px 10px;
+  line-height: 1.5;
+  font-size: 16px;
+  resize: vertical;
+  user-select: text;
+}
+.rich-editor .edit:focus {
+  border-color: var(--blue);
+}
+.rich-preview {
+  margin-top: 7px;
+  border-radius: 6px;
+  padding: 7px 10px;
+  max-height: 110px;
+  overflow: auto;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rich-footer {
+  padding: 7px 1px 0;
+  font-size: 11px;
+  color: #607896;
+  gap: 4px;
+}
+.rich-footer span {
+  margin-right: auto;
+}
+.rich-footer button:last-child {
+  background: var(--blue);
+  color: white;
+  width: 35px;
+}
+.rich-footer button:last-child:hover:not(:disabled) {
+  background: #165cdd;
+  color: white;
+}

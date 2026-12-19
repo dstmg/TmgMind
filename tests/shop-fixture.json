@@ -1,0 +1,45 @@
+{
+  "items": {
+    "000001": {
+      "id": "000001",
+      "title": "模拟家用杯",
+      "shop": "模拟主店",
+      "url": "https://example.invalid/000001",
+      "snaps": [
+        {
+          "t": 1767268800000,
+          "price": 28,
+          "salesText": "销量 12"
+        }
+      ],
+      "anomalies": []
+    }
+  },
+  "stores": {
+    "s": {
+      "name": "模拟竞店",
+      "snaps": [],
+      "anomalies": [],
+      "products": {
+        "000009": {
+          "id": "000009",
+          "title": "模拟随行杯",
+          "snaps": [
+            {
+              "t": 1767268800000,
+              "price": 42
+            },
+            {
+              "t": 1767355200000,
+              "price": 39,
+              "salesText": "销量 9",
+              "img": "https://example.invalid/000009.jpg"
+            }
+          ],
+          "anomalies": []
+        }
+      }
+    }
+  },
+  "groups": {}
+}

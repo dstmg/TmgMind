@@ -1,0 +1,36 @@
+# Dependencies and local build output
+node_modules/
+.dotnet/
+dist/
+desktop/bin/
+desktop/obj/
+coretest/
+交付/
+*.log
+*.zip
+*.exe
+*.dll
+.vs/
+*.user
+.DS_Store
+Thumbs.db
+
+# Local checks, working notes and private business exports
+verify/
+研究记录.md
+roundtrip.mjs
+desktop-test.txt
+desktop.png
+*.xmind
+*.tmg.json
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+*.tsv
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
