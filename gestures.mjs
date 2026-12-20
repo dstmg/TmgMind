@@ -25,9 +25,15 @@ const center = async (loc) => {
   const b = await loc.boundingBox()
   return [b.x + b.width / 2, b.y + b.height / 2]
 }
-async function checkPan(pt) {
+async function checkPan(pt, right = false) {
   const [x, y] = await center(root)
-  await drag(...pt, 60, 35)
+  if (right) {
+    await page.mouse.move(...pt)
+    await page.mouse.down({ button: 'right' })
+    await page.mouse.move(pt[0] + 60, pt[1] + 35, { steps: 10 })
+    await page.mouse.up({ button: 'right' })
+    assert.equal(await page.locator('.canvas .float').count(), 0)
+  } else await drag(...pt, 60, 35)
   const [X, Y] = await center(root)
   assert(Math.abs(X - x - 60) < 2 && Math.abs(Y - y - 35) < 2, 'panning ' + [X - x, Y - y])
   await page.keyboard.press('Control+0')
@@ -41,11 +47,11 @@ try {
   )
   await page.locator('nav').getByText('结构',{exact:true}).click()
   await page.waitForTimeout(110)
-  await checkPan([490, 187])
+  await checkPan([490, 187], true)
   await checkPan(await center(root))
-  await page.getByTitle('拖动画布', { exact: false }).click()
+  await page.getByRole('button', { name: '平移', exact: true }).click()
   await checkPan(await center(text('市场调研')))
-  await page.getByTitle('拖动画布', { exact: false }).click()
+  await page.getByRole('button', { name: '框选', exact: true }).click()
   await page.keyboard.down('Space')
   await checkPanNoFit()
   async function checkPanNoFit() {

@@ -1,3 +1,17 @@
+import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { setMapLevel } from './levels292'
+import { FontPanel292 } from './FontPanel292'
+import {
+  applyFont,
+  availableFonts,
+  fontLabel,
+  fontAvailable,
+  fontPrefs,
+  fontTree,
+  inlineRasterFonts,
+  localFonts,
+  restoreFonts,
+} from './fonts292'
 import { FindPanel } from './FindPanel'
 import { AIChat } from './AIChat'
 import { MessageSquareText } from 'lucide-react'
@@ -111,7 +125,15 @@ let initial: Doc = seed(),
   historyItems: Doc[] = [],
   cacheProblem = false
 type Action = [string, LucideIcon, () => void, boolean?, string?]
-type HistoryStep = { doc: Doc; resetChat: boolean }
+type HistoryStep = { doc: Doc; resetChat: boolean; refit?: boolean }
+const panKey = 'tmgmind-2.9.left-pan'
+function savedPanMode() {
+  try {
+    return localStorage.getItem(panKey) === '1'
+  } catch {
+    return false
+  }
+}
 function Actions({ items }: { items: Action[] }) {
   return (
     <>
@@ -125,6 +147,77 @@ function Actions({ items }: { items: Action[] }) {
     </>
   )
 }
+// Cache only geometry and visuals. Read handlers at event time so selection,
+// formatting and edits always see the most recently committed document.
+type NodeActions = {
+  click: (id: string, ctrl: boolean) => void
+  edit: (id: string) => void
+  change: (attrs: Partial<Topic>, id: string) => void
+  note: (id: string) => void
+  link: (topic: Topic) => void
+  preview: (pic: string) => void
+}
+const TopicView = React.memo(function TopicView({
+  n,
+  doc,
+  scale,
+  active,
+  moving,
+  actions,
+}: {
+  n: Box
+  doc: Doc
+  scale: number
+  active: boolean
+  moving: boolean
+  actions: React.RefObject<NodeActions>
+}) {
+  const t = n.topic
+  return (
+    <g
+      className={moving ? 'moving29' : undefined}
+      onClick={(e) => actions.current.click(t.id, e.ctrlKey || e.metaKey)}
+      onDoubleClick={() => actions.current.edit(t.id)}
+    >
+      <RenderNode
+        doc={doc}
+        n={n}
+        active={active}
+        onFold={() => actions.current.change({ fold: !t.fold }, t.id)}
+        onTask={() => actions.current.change({ task: !t.task }, t.id)}
+        onNote={() => actions.current.note(t.id)}
+        onResize={(pw) => actions.current.change({ pw }, t.id)}
+        scale={scale}
+        onPreview={() => actions.current.preview(t.pic!)}
+        onLink={() => actions.current.link(t)}
+      />
+    </g>
+  )
+})
+const BranchLine = React.memo(function BranchLine({
+  a,
+  b,
+  kind,
+  doc,
+}: {
+  a: Box
+  b: Box
+  kind: string
+  doc: Doc
+}) {
+  return (
+    <path
+      d={path(a, b, kind, b.topic.branchStyle || doc.line)}
+      stroke={b.topic.branch || colorFor(doc, b)[b.d === 1 ? 1 : 5]}
+      strokeDasharray={b.topic.branchDash ? '7 4' : undefined}
+      fill="none"
+      strokeWidth={b.topic.branchW ?? (b.d === 1 ? 2.3 : 1.65)}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  )
+})
+
 function App() {
   const [box28, setBox28] = useState<Overlay>()
   const [versions, versionsSet] = useState<Version[]>([])
@@ -134,14 +227,19 @@ function App() {
   const pendingJump = useRef('')
   const [preview, view] = useState('')
   const [doc, set] = useState<Doc>(initial)
+  const [fontsOpen, showFonts] = useState(false)
+  const [fontEpoch, refreshFonts] = useState(0)
+  const [fitEpoch, fitNext] = useState(0)
   const [aiSession, setAiSession] = useState(0)
   const [aiTopicRequest, setAiTopicRequest] = useState(0)
   const [recent, recents] = useState(historyItems)
-  const [hand, setHand] = useState(false),
+  const [panMode, setHand] = useState(savedPanMode),
     [mini, mapOn] = useState(false),
     [rel, relation] = useState(-1),
     [busy, loading] = useState(false),
     [paint, brush] = useState<Partial<Topic> | null>(null)
+  // The format brush temporarily needs the next left click, even in hand mode.
+  const hand = panMode && !paint
   const [multi, multiple] = useState<string[]>([]),
     [ghost, ghostAt] = useState<{ x: number; y: number; tip: string; blocked: boolean } | null>(null)
   const [pointer, point] = useState<{ x: number; y: number } | null>(null)
@@ -150,8 +248,7 @@ function App() {
     clipboard = useRef<Clip | null>(null)
   const media = useRef<HTMLInputElement>(null),
     attach = useRef<HTMLInputElement>(null)
-  const dragSpace = useRef(false),
-    fastPan = useRef(false)
+  const dragSpace = useRef(false)
   useEffect(() => {
     const el = media.current
     const resetMedia = () => {
@@ -185,7 +282,15 @@ function App() {
   const undo = useRef<HistoryStep[]>([]),
     redo = useRef<HistoryStep[]>([]),
     tm = useRef(0),
-    drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null),
+    drag = useRef<{
+      x: number
+      y: number
+      left: number
+      top: number
+      pointer: number
+      button: number
+      node?: string
+    } | null>(null),
     [pan, panning] = useState(false)
   const nodes = useMemo(() => all(doc.root), [doc.root]),
     target = nodes.find((n) => n.id === sel),
@@ -194,7 +299,15 @@ function App() {
     [commerceTab, setCommerceTab] = useState(''),
     [request, setImport] = useState<ImportRequest | null>(null)
   const mediaFor = useRef(''),
-    marquee = useRef<{ x: number; y: number; keep: string[] } | null>(null)
+    marquee = useRef<{
+      x: number
+      y: number
+      pointer: number
+      add: boolean
+      previous: string[]
+      relation: number
+    } | null>(null)
+  const selectedIds = useMemo(() => new Set([sel, ...multi]), [sel, multi])
   const [rect, setRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null)
   const [edge, setEdge] = useState(0)
   const scoped = scope ? nodes.find((n) => n.id === scope) : undefined
@@ -219,12 +332,13 @@ function App() {
   }, [root, scoped, scope, slides, deck])
   const graph = useMemo(
     () => layout(shown, doc.k, doc.dx, doc.dy, doc.align),
-    [shown, doc.k, doc.dx, doc.dy, doc.align],
+    [shown, doc.k, doc.dx, doc.dy, doc.align, fontEpoch],
   )
   const panel = useControls<HTMLElement>(left + wide)
-  const dropBox = dropping ? graph.nodes.find((b) => b.topic.id === dropping) : undefined
-  const curr = graph.nodes.find((n) => n.topic.id === sel),
-    inputBox = graph.nodes.find((n) => n.topic.id === edit)
+  const byID = useMemo(() => new Map(graph.nodes.map((b) => [b.topic.id, b])), [graph])
+  const dropBox = byID.get(dropping)
+  const curr = byID.get(sel),
+    inputBox = byID.get(edit)
   function quickPosition(b: Box) {
     const x = pos.x + b.x * pos.z,
       y = pos.y + b.y * pos.z,
@@ -252,8 +366,17 @@ function App() {
   }
   const palette = themes[doc.theme]
   const dims = () => {
-    const z = drawing.current?.getBBox()
-    return z && z.width ? { l: z.x, t: z.y, w: z.width, h: z.height } : extent(graph, doc.k)
+    const layer = drawing.current
+    // Fit and export measure the full scene, including all offscreen blocks.
+    if (!layer) return extent(graph, doc.k)
+    const clipped = layer.querySelector('.offscreen292')
+    if (clipped) layer.classList.add('measure292')
+    try {
+      const z = layer.getBBox()
+      return z.width ? { l: z.x, t: z.y, w: z.width, h: z.height } : extent(graph, doc.k)
+    } finally {
+      if (clipped) layer.classList.remove('measure292')
+    }
   }
   function jump(e: React.PointerEvent<SVGSVGElement>) {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse())
@@ -272,7 +395,7 @@ function App() {
     ro.observe(canvas.current!)
     return () => ro.disconnect()
   }, [])
-  React.useLayoutEffect(fit, [wh, doc.k, doc.dx, doc.dy, shown.id])
+  React.useLayoutEffect(fit, [wh, doc.k, doc.dx, doc.dy, shown.id, fitEpoch])
   useEffect(() => {
     if (cacheProblem && doc === initial) {
       S(false)
@@ -290,8 +413,9 @@ function App() {
       active = false
     }
   }, [doc])
-  const byID = useMemo(() => new Map(graph.nodes.map((b) => [b.topic.id, b])), [graph])
-  const scene = previewGraph(graph, byID, grab.current, ghost)
+  const moving = ghost ? grab.current : null
+  const scene = useMemo(() => previewGraph(graph, byID, moving, ghost), [graph, byID, moving, ghost])
+  const charCount = useMemo(() => nodes.reduce((a, n) => a + n.t.replace(/\s/g, '').length, 0), [nodes])
   const sceneBounds = useMemo(() => bounds(graph.nodes), [graph])
   const pages = useMemo(() => sheetsOf(doc), [doc])
   const versionsKey = storageKey + '-versions'
@@ -410,22 +534,26 @@ function App() {
     at = { x: (wh.w / 2 - pos.x) / pos.z, y: (wh.h * 0.32 - pos.y) / pos.z },
     v?: Partial<Topic>,
   ) {
-    setScope('')
-    const n = { ...topic(v ? '图片' : '自由主题'), float: at, ...v }
+    const n = { ...typedTopic(v ? '图片' : '自由主题'), float: at, ...v }
     const overlaps = () =>
       graph.nodes.some((b) => Math.abs(b.x - at.x) < b.w / 2 + 65 && Math.abs(b.y - at.y) < b.h / 2 + 28)
     if (!v) for (let i = 0; i < 10 && overlaps(); i++) at.y += 64
-    mutate((r) => r.c.push(n), root.id)
+    const added = mutate((r) => {
+      if (r.fold) r.fold = false
+      r.c.push(n)
+    }, root.id)
+    if (!added) return
+    setScope('')
     reset()
     setHand(false)
     select(n.id)
     if (!v) editing(n.id)
   }
-  function snapTo(id: string, p: { x: number; y: number }, off = false) {
-    const source = byID.get(id)
+  function snapTo(a: Grab, p: { x: number; y: number }, off = false) {
+    const source = a.source
     const g: { x?: number; y?: number } = {}
-    if (!source || off) return { p, g }
-    const excluded = new Set(all(source.topic).map((t) => t.id))
+    if (off) return { p, g }
+    const excluded = (a.excluded ??= new Set(all(source.topic).map((t) => t.id)))
     let dx = 8 / Math.max(0.32, pos.z),
       dy = dx
     const q = { ...p }
@@ -488,7 +616,7 @@ function App() {
     loading(true)
     try {
       const d = await importMap(f)
-      load(d)
+      load(d, true)
       requestAnimationFrame(() => {
         if (all(d.root).length > 65) {
           mov({ x: d.k === 0 ? 160 : wh.w / 2, y: wh.h / 2, z: 0.85 })
@@ -551,7 +679,7 @@ function App() {
     const parent = nodes.find((t) => t.c.some((n) => n.id === sel))
     if (!parent) return
     const regular = parent.c.filter((n) => !n.float && !n.summary)
-    const idx = regular.flatMap((n, i) => (n.id === sel || multi.includes(n.id) ? [i] : []))
+    const idx = regular.flatMap((n, i) => (selectedIds.has(n.id) ? [i] : []))
     if (idx.length !== multi.length + 1) return
     const a = idx[0],
       b = idx[idx.length - 1]
@@ -596,7 +724,7 @@ function App() {
     const children = !multi.length && regular.length > 0
     if (!children && !group) return say('请选择同一父主题下的分支')
     const summary = {
-      ...topic('概要'),
+      ...typedTopic('概要'),
       summary: '概要',
       summaryRange: children ? '(0,' + (regular.length - 1) + ')' : group!.range,
     }
@@ -656,7 +784,7 @@ function App() {
       const level = ln.match(/^\s*/)?.[0].replace(/\t/g, '  ').length || 0
       while (stack.length > 1 && stack.at(-1)!.level >= level) stack.pop()
       if (stack.length > 96 || ln.length > 10000) return say('文字或层级超过限制')
-      const node = topic(ln.trim().replace(/^[-*+]\s+/, ''))
+      const node = typedTopic(ln.trim().replace(/^[-*+]\s+/, ''))
       stack.at(-1)!.node.c.push(node)
       stack.push({ node, level })
     }
@@ -741,7 +869,7 @@ function App() {
     }
     const release = () => {
       dragSpace.current = false
-      if (grab.current || drag.current || marquee.current) cancelGesture()
+      if (grab.current || drag.current || marquee.current) abortGesture()
     }
     window.addEventListener('paste', paste)
     window.addEventListener('blur', release)
@@ -756,7 +884,7 @@ function App() {
     clearTimeout(tm.current)
     tm.current = window.setTimeout(() => T(''), 2300)
   }
-  function commit(next: Doc, kind: 'edit' | 'load' | 'sheet' | 'restore' | 'import' = 'edit') {
+  function commit(next: Doc, kind: 'edit' | 'load' | 'sheet' | 'restore' | 'import' = 'edit', refit = false) {
     const topics = sheetsOf(next).flatMap((p) => all(p.root))
     if (topics.length > 6500) {
       say('文件超过 6500 个节点')
@@ -783,7 +911,7 @@ function App() {
     // 同一份导图的不同副本可能共用节点 ID，撤销或重做跨过文件边界时仍需隔离对话。
     const resetChat = kind !== 'edit'
     if (resetChat) setAiSession((v) => v + 1)
-    undo.current.push({ doc, resetChat })
+    undo.current.push({ doc, resetChat, refit })
     const cap = nodes.some((n) => n.pic || n.attachment) ? 15 : 80
     if (undo.current.length > cap) undo.current.splice(0, undo.current.length - cap)
     redo.current = []
@@ -799,7 +927,8 @@ function App() {
       b = back ? redo : undo,
       step = a.current.pop()
     if (!step) return
-    b.current.push({ doc, resetChat: step.resetChat })
+    b.current.push({ doc, resetChat: step.resetChat, refit: step.refit })
+    if (step.refit) fitNext((v) => v + 1)
     if (step.resetChat) setAiSession((v) => v + 1)
     setScope('')
     set(step.doc)
@@ -853,7 +982,7 @@ function App() {
           'ad',
         ].some((k) => k in attrs)
       )
-        for (const x of all(d.root)) if (multi.includes(x.id)) Object.assign(x, attrs)
+        for (const x of all(d.root)) if (x !== t && selectedIds.has(x.id)) Object.assign(x, attrs)
     }, id)
   }
   useEffect(() => {
@@ -864,7 +993,7 @@ function App() {
   }, [edit, inputBox])
   function add(mode = 0) {
     if (pages.reduce((s, p) => s + all(p.root).length, 0) >= 6500) return say('预览版支持最多 6500 个节点')
-    const fresh = topic('新主题'),
+    const fresh = typedTopic('新主题'),
       id = target?.id || scoped?.id || root.id
     if (scoped && id === scoped.id && mode !== 0) setScope('')
     const ok = mutate((n, d) => {
@@ -923,8 +1052,11 @@ function App() {
       select(id)
       return
     }
-    if (ctrl && !link && sel && id !== sel) {
-      multiple(multi.includes(id) ? multi.filter((k) => k !== id) : [...multi, id])
+    if (ctrl && !link && sel) {
+      if (id === sel) {
+        select(multi[0] || '')
+        multiple(multi.slice(1))
+      } else multiple(selectedIds.has(id) ? multi.filter((k) => k !== id) : [...multi, id])
       return
     }
     multiple([])
@@ -967,8 +1099,68 @@ function App() {
     dialog('备注')
     menu('')
   }
+  function choosePanMode(active: boolean) {
+    cancelGesture()
+    linking('')
+    brush(null)
+    setHand(active)
+    try {
+      localStorage.setItem(panKey, active ? '1' : '0')
+    } catch {
+      say('本次已切换，无法记住鼠标偏好')
+    }
+  }
+  function selectAllNodes() {
+    // Include folded descendants, respecting the current branch focus.
+    const items = scoped ? all(scoped) : nodes
+    reset()
+    select(items[0].id)
+    multiple(items.slice(1).map((n) => n.id))
+    if (right) R('样式')
+    say('已选中 ' + items.length + ' 个节点' + (items.length > graph.nodes.length ? '（含折叠节点）' : ''))
+  }
+  function beginPan(e: React.PointerEvent<SVGSVGElement>, capture: boolean) {
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      left: pos.x,
+      top: pos.y,
+      pointer: e.pointerId,
+      button: e.button,
+      node: (e.target as Element).closest('[data-node]')?.getAttribute('data-node') || undefined,
+    }
+    if (capture) e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  function moveCanvas(d: NonNullable<typeof drag.current>, clientX: number, clientY: number) {
+    const x = d.left + clientX - d.x,
+      y = d.top + clientY - d.y
+    mov((v) => (x === v.x && y === v.y ? v : { ...v, x, y }))
+  }
+  function contextAt(x: number, y: number, topicId?: string) {
+    reset()
+    if (topicId) select(topicId)
+    else anchor.current = model(x, y)
+    at({
+      topicId,
+      x: Math.max(6, Math.min(innerWidth - 260, x)),
+      y: Math.max(6, Math.min(innerHeight - (topicId ? 770 : 210), y)),
+    })
+    menu(topicId ? 'ctx' : 'blank')
+  }
+  function abortGesture() {
+    const m = marquee.current
+    if (m) {
+      select(m.previous[0] || '')
+      multiple(m.previous.slice(1))
+      relation(m.relation)
+    }
+    const d = drag.current
+    if (d) mov((v) => ({ ...v, x: d.left, y: d.top }))
+    suppress.current = true
+    cancelGesture()
+  }
   function cancelGesture() {
-    const key = grab.current?.pointer
+    const key = grab.current?.pointer ?? drag.current?.pointer ?? marquee.current?.pointer
     grab.current = null
     drag.current = null
     marquee.current = null
@@ -991,17 +1183,21 @@ function App() {
     // Hit-test the stationary layout, ignoring the entire moving branch.
     const hovered = under?.closest('[data-node]')?.getAttribute('data-node')
     const candidate = hovered && !a.family.has(hovered) ? byID.get(hovered) : undefined
-    const target = outside
-      ? undefined
-      : candidate ||
-        [...graph.nodes]
-          .reverse()
-          .find(
-            (b) =>
-              !a.family.has(b.topic.id) &&
-              Math.abs(p.x - b.x) <= b.w / 2 &&
-              Math.abs(p.y - b.y) <= b.h / 2 + Math.min(7, 5 / pos.z),
-          )
+    let target = outside ? undefined : candidate
+    if (!outside && !target) {
+      const pad = Math.min(7, 5 / pos.z)
+      for (let i = graph.nodes.length - 1; i >= 0; i--) {
+        const b = graph.nodes[i]
+        if (
+          Math.abs(p.x - b.x) <= b.w / 2 &&
+          Math.abs(p.y - b.y) <= b.h / 2 + pad &&
+          !a.family.has(b.topic.id)
+        ) {
+          target = b
+          break
+        }
+      }
+    }
     const side =
       !target || target.topic.id === shown.id || target.topic.float || target.topic.summary
         ? 0
@@ -1011,7 +1207,7 @@ function App() {
             ? 1
             : 0
     const keep = !!a.source.canOffset && !e.shiftKey
-    const position = snapTo(a.id, raw, keep || outside || e.altKey || !!target)
+    const position = snapTo(a, raw, keep || outside || e.altKey || !!target)
     const tip = outside
       ? '移回画布继续拖动'
       : target
@@ -1086,8 +1282,10 @@ function App() {
     }
   }
   function marqueeMove(x: number, y: number) {
-    if (!marquee.current) return
-    const box = boundsFrom(marquee.current, model(x, y))
+    const m = marquee.current
+    if (!m) return false
+    const box = boundsFrom(m, model(x, y))
+    if (!suppress.current && Math.hypot(box.width, box.height) * pos.z <= 3) return false
     setRect(box)
     const ids = graph.nodes
       .filter(
@@ -1098,12 +1296,63 @@ function App() {
           n.y - n.h / 2 <= box.y + box.height,
       )
       .map((n) => n.topic.id)
-    const chosen = Array.from(new Set([...marquee.current.keep, ...ids])).filter(Boolean)
-    select(chosen[0] || '')
-    multiple(chosen.slice(1))
+    const chosen = m.add ? Array.from(new Set([...m.previous, ...ids])) : ids
+    relation(-1)
+    if (
+      (chosen[0] || '') !== sel ||
+      chosen.length !== multi.length + (sel ? 1 : 0) ||
+      multi.some((id, i) => id !== chosen[i + 1])
+    ) {
+      select(chosen[0] || '')
+      if (chosen.length > 1 || multi.length) multiple(chosen.slice(1))
+    }
     suppress.current = true
+    return chosen.length > 0
   }
-  function load(d: Doc) {
+  function changeLevel(level: number | 'all') {
+    const copy = { ...doc, root: clone(root) }
+    function clone(t: Topic): Topic {
+      return { ...t, c: t.c.map(clone) }
+    }
+    setMapLevel(copy.root, level)
+    const before = new Set(nodes.filter((n) => n.fold).map((n) => n.id))
+    const affected = all(copy.root)
+    if (affected.some((n) => before.has(n.id) !== !!n.fold) && !commit(copy, 'edit', true)) return
+    setScope('')
+    reset()
+    fitNext((v) => v + 1)
+    const count = affected.length
+    say(
+      (level === 'all'
+        ? '已展开全部 ' + count + ' 个节点'
+        : level === 0
+          ? '已收起到中心主题'
+          : '已展开至第 ' + level + ' 级') + ' · 当前画布',
+    )
+  }
+  function newDoc(index: number) {
+    const base = seed(index)
+    const { font } = fontPrefs()
+    return font && fontAvailable(font) ? applyFont(base, font, true) : base
+  }
+  function switchFont(font: string, every: boolean, style: boolean) {
+    const refit = graph.nodes.length <= 65
+    if (!commit(applyFont(doc, font, every, style), 'edit', refit)) return
+    showFonts(false)
+    if (refit) fitNext((v) => v + 1)
+    say(
+      (every ? '全部画布' : '当前画布') +
+        '已应用' +
+        (style ? '作者推荐样式' : fontLabel(font)) +
+        ' · Ctrl+Z 可撤销',
+    )
+  }
+  function typedTopic(label: string): Topic {
+    const n = topic(label)
+    if (root.font) n.font = root.font
+    return n
+  }
+  function load(d: Doc, external = false) {
     setScope('')
     setCommerceTab('')
     reset()
@@ -1112,7 +1361,20 @@ function App() {
     linking('')
     dialog('')
     menu('')
-    say('已载入，可撤销返回上一张导图')
+    const pref = fontPrefs()
+    if (external && pref.imported && fontAvailable(pref.font)) {
+      // The imported document is the prior undo step, preserving its original typography.
+      const formatted = applyFont(d, pref.font, true)
+      undo.current.push({ doc: d, resetChat: false, refit: all(d.root).length <= 65 })
+      set(formatted)
+      fitNext((v) => v + 1)
+      say('已套用' + fontLabel(pref.font) + ' · Ctrl+Z 恢复导入时的字体')
+    } else {
+      const missing = sheetsOf(d).some((p) => all(p.root).some((n) => n.font && !fontAvailable(n.font)))
+      if (missing || (external && pref.imported))
+        say('本机缺少对应字体，暂用系统字体显示 · 可在「字体」中载入')
+      else say('已载入，可撤销返回上一张导图')
+    }
   }
   function download(data: Blob, suffix: string) {
     const a = document.createElement('a')
@@ -1137,10 +1399,11 @@ function App() {
       n.c.map((t) => md(t, depth + 1)).join('')
     )
   }
-  function image(format: 'png' | 'transparent' | 'jpeg' | 'webp' | 'svg') {
+  async function image(format: 'png' | 'transparent' | 'jpeg' | 'webp' | 'svg') {
     const b = dims(),
       clone = svg.current!.cloneNode(true) as SVGSVGElement
     clone.querySelector('g[data-scene]')!.removeAttribute('transform')
+    clone.querySelectorAll('.offscreen292').forEach((el) => el.removeAttribute('class'))
     clone.querySelectorAll('.fold,.halo,.guide').forEach((el) => el.remove())
     clone.setAttribute('viewBox', [b.l - 30, b.t - 30, b.w + 60, b.h + 60].join(' '))
     clone.setAttribute('width', String(Math.ceil(b.w + 60)))
@@ -1151,6 +1414,18 @@ function App() {
         (format === 'transparent' ? 'transparent' : palette[6]) +
         ';font-family:Arial, "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif',
     )
+    const used = new Set(graph.nodes.map((b) => b.topic.font || ''))
+    if (localFonts().some((id) => used.has(id))) {
+      if (format === 'svg') say('SVG 不附带本机字体文件。如需保持字形，请导出 PNG')
+      else {
+        try {
+          await inlineRasterFonts(clone, used)
+        } catch {
+          say('无法载入图片所需字体，请重新添加本机字体')
+          return
+        }
+      }
+    }
     const data = new Blob([new XMLSerializer().serializeToString(clone)], {
       type: 'image/svg+xml;charset=utf-8',
     })
@@ -1203,7 +1478,7 @@ function App() {
       n.fold = false
       n.c.push(
         ...labels.map((t) => ({
-          ...topic(t),
+          ...typedTopic(t),
           ...(asTasks ? { task: false, progress: 0 } : {}),
         })),
       )
@@ -1218,6 +1493,17 @@ function App() {
     if (!items.length) return say('没有可插入的内容')
     const list = items.flatMap(all)
     if (!withinMediaLimit([...pages.flatMap((p) => all(p.root)), ...list])) return
+    const pref = fontPrefs()
+    const family =
+      pref.imported && fontAvailable(pref.font)
+        ? pref.font
+        : sheet
+          ? fontAvailable(pref.font)
+            ? pref.font
+            : undefined
+          : root.font
+    if ((family && fontAvailable(family)) || (pref.imported && fontAvailable(pref.font)))
+      items = items.map((n) => fontTree(n, family || ''))
     const supplied = items.length === 1
     if (pages.reduce((s, p) => s + all(p.root).length, 0) + list.length + (sheet && !supplied ? 1 : 0) > 6500)
       return say('导图总节点上限为 6500，请拆分导入')
@@ -1235,7 +1521,7 @@ function App() {
     if (Math.max(...items.map(height)) + (sheet ? (supplied ? 0 : 1) : findLevel(root) + 1) > 97)
       return say('层级过深，请拆分导入')
     if (sheet) {
-      const pageRoot = supplied ? items[0] : topic(title, items)
+      const pageRoot = supplied ? items[0] : { ...topic(title, items), font: family || undefined }
       switchSheet({
         root: pageRoot,
         k: 0,
@@ -1289,7 +1575,7 @@ function App() {
       const regular = p?.c.filter((c) => !c.float && !c.summary) || []
       const i = regular.indexOf(n)
       if (action === 'inside' || action === 'next') {
-        const child = topic('新主题')
+        const child = typedTopic('新主题')
         if (action === 'inside' || !p) {
           n.fold = false
           n.c.push(child)
@@ -1374,7 +1660,7 @@ function App() {
     const keys = (e: KeyboardEvent) => {
       if (e.target instanceof Element && e.target.closest('.ai-side29,.letter29')) return
       if (grab.current?.moving || drag.current || marquee.current) {
-        if (e.key === 'Escape') cancelGesture()
+        if (e.key === 'Escape') abortGesture()
         if (e.key !== 'Alt' && e.key !== 'Shift') e.preventDefault()
         return
       }
@@ -1402,7 +1688,6 @@ function App() {
           return
         }
         reset()
-        setHand(false)
         menu('')
         linking('')
         dialog('')
@@ -1415,7 +1700,8 @@ function App() {
         preview ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
-        e.target instanceof HTMLSelectElement
+        e.target instanceof HTMLSelectElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
       )
         return
       if (e.key === 'F8') {
@@ -1425,6 +1711,11 @@ function App() {
       }
       if (e.ctrlKey || e.metaKey) {
         const k = e.key.toLowerCase()
+        if (k === 'a' && !e.altKey && !e.shiftKey) {
+          e.preventDefault()
+          if (!e.repeat) selectAllNodes()
+          return
+        }
         if (k === 'c' || k === 'x') {
           e.preventDefault()
           copyBranch(k === 'x')
@@ -1443,7 +1734,9 @@ function App() {
         if (k === '0') fit()
         if (k === 'f') {
           L('查找')
-          requestAnimationFrame(() => (document.getElementById('find291') as HTMLInputElement | null)?.select())
+          requestAnimationFrame(() =>
+            (document.getElementById('find291') as HTMLInputElement | null)?.select(),
+          )
           Q('')
           W(false)
         }
@@ -1672,10 +1965,21 @@ function App() {
     ['插入', PlusSquare, () => toggle('insert')],
     ['外框', SquareDashed, frame, !target],
     ['备注', StickyNote, () => note(), !target],
+    ['展开', ChevronsUpDown, () => changeLevel('all')],
+    ['收起', ChevronsDownUp, () => changeLevel(0)],
+    ['层级', ListTree, () => toggle('level292')],
+    [
+      '字体',
+      Type,
+      () => {
+        menu('')
+        showFonts(true)
+      },
+    ],
     ['更多', MoreHorizontal, () => toggle('more')],
   ]
   const fileActions: Action[] = [
-    ['新建空白导图', FilePlus2, () => load(seed(-1))],
+    ['新建空白导图', FilePlus2, () => load(newDoc(-1))],
     [
       '打开 XMind / 本地导图',
       FolderOpen,
@@ -1696,7 +2000,7 @@ function App() {
       '新建画布',
       Layers3,
       () => {
-        const p = seed(-1)
+        const p = newDoc(-1)
         switchSheet({
           root: p.root,
           links: [],
@@ -1760,6 +2064,98 @@ function App() {
       <span className={v ? 'yes' : ''} />
     </button>
   )
+  const handlers: NodeActions = {
+    click: choose,
+    edit: (id) => {
+      if (!hand && !link) editing(id)
+    },
+    change,
+    note,
+    preview: view,
+    link: (t) => {
+      select(t.id)
+      multiple([])
+      dataDialog('超链接', t.url)
+    },
+  }
+  const actions = useRef(handlers)
+  React.useLayoutEffect(() => {
+    actions.current = handlers
+  })
+  // Keep topic DOM and handlers mounted during a drag. In a zoomed large map
+  // skip painting only blocks completely outside the padded viewport. Use the
+  // live preview boxes so a moving branch can cross a block boundary.
+  const blocks = useMemo(() => {
+    const size = scene.nodes.length < 512 ? scene.nodes.length || 1 : 48
+    const groups = []
+    for (let i = 0; i < scene.nodes.length; i += size) {
+      const boxes = scene.nodes.slice(i, i + size)
+      const content = boxes.map((n) => {
+        const id = n.topic.id
+        return (
+          <TopicView
+            key={id}
+            doc={doc}
+            n={n}
+            actions={actions}
+            scale={pos.z}
+            active={moving ? dropping === id || moving.id === id : selectedIds.has(id)}
+            moving={!!moving?.family.has(id)}
+          />
+        )
+      })
+      groups.push({ box: bounds(boxes), content: <>{content}</> })
+    }
+    return groups
+  }, [scene.nodes, doc, pos.z, moving, dropping, selectedIds])
+  const topics =
+    blocks.length === 1
+      ? blocks[0].content
+      : blocks.map(({ box, content }, i) => {
+          const pad = 160 + 80 * pos.z
+          const skip =
+            pos.x + box.r * pos.z < -pad ||
+            pos.y + box.b * pos.z < -pad ||
+            pos.x + box.l * pos.z > wh.w + pad ||
+            pos.y + box.t * pos.z > wh.h + pad
+          return (
+            <g key={i} className={skip ? 'offscreen292' : undefined}>
+              {content}
+            </g>
+          )
+        })
+  const edges = useMemo(
+    () => (
+      <>
+        {scene.edges.map(({ a, b, kind }) => (
+          <BranchLine key={b.topic.id} a={a} b={b} kind={kind} doc={doc} />
+        ))}
+      </>
+    ),
+    [scene.edges, doc],
+  )
+  const miniature = useMemo(
+    () =>
+      mini && (
+        <>
+          {graph.edges.map(({ a, b }) => (
+            <line key={b.topic.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a4bae0" strokeWidth={5} />
+          ))}
+          {graph.nodes.map((n) => (
+            <rect
+              key={n.topic.id}
+              x={n.x - n.w / 2}
+              y={n.y - n.h / 2}
+              width={n.w}
+              height={n.h}
+              rx={6}
+              fill={n.d ? '#8ca9cf' : '#2878f8'}
+            />
+          ))}
+        </>
+      ),
+    [mini, graph],
+  )
   return (
     <main
       className={deck ? 'wide present28' : wide ? 'wide' : ''}
@@ -1767,6 +2163,14 @@ function App() {
         if (!(e.target as Element).closest('.float,.opener')) menu('')
       }}
     >
+      {fontsOpen && (
+        <FontPanel292
+          doc={doc}
+          close={() => showFonts(false)}
+          changed={() => refreshFonts((v) => v + 1)}
+          apply={switchFont}
+        />
+      )}
       <header>
         <section className="file opener">
           <button className="logo" title="文件" onClick={() => toggle('file')}>
@@ -1857,10 +2261,25 @@ function App() {
           {tools.map(([name, I, fn, disabled, key]) => (
             <button
               key={name}
-              title={disabled ? '请先选择合适的节点' : name + ' ' + (key || '')}
+              title={
+                disabled
+                  ? '请先选择合适的节点'
+                  : name === '展开'
+                    ? '展开全部节点'
+                    : name === '收起'
+                      ? '全部收起，只看中心主题'
+                      : name === '层级'
+                        ? '按层级展开'
+                        : name === '字体'
+                          ? '统一全图字体 · 作者推荐样式'
+                          : name + ' ' + (key || '')
+              }
+              aria-expanded={name === '层级' ? pop === 'level292' : undefined}
+              data-tool={name}
               disabled={disabled}
               className={
-                (['更多', '插入'].includes(name) ? 'opener ' : '') +
+                (['更多', '插入', '层级'].includes(name) ? 'opener ' : '') +
+                (pop === 'level292' && name === '层级' ? 'chosen ' : '') +
                 ((name === '关联线' && link) || (name === '外框' && target?.frame) ? 'chosen' : '')
               }
               onClick={fn}
@@ -1869,6 +2288,18 @@ function App() {
               {name}
             </button>
           ))}
+          {pop === 'level292' && (
+            <div className="float end levels292">
+              <div>当前画布 · {nodes.length} 个节点</div>
+              <button onClick={() => changeLevel(0)}>只看中心主题</button>
+              {['一级', '二级', '三级'].map((level, i) => (
+                <button key={level} onClick={() => changeLevel(i + 1)}>
+                  展开至{level}
+                </button>
+              ))}
+              <button onClick={() => changeLevel('all')}>展开所有层级</button>
+            </div>
+          )}
           {pop === 'insert' && (
             <div className="float end insert">
               <Actions items={inserts} />
@@ -2029,12 +2460,12 @@ function App() {
                 )}
                 {left === '模板' && (
                   <div className="scroll templates">
-                    <button className="new" onClick={() => load(seed(-1))}>
+                    <button className="new" onClick={() => load(newDoc(-1))}>
                       <Plus size={16} />
                       新建空白导图
                     </button>
                     {templates.map(([name], i) => (
-                      <button key={name} onClick={() => load(seed(i))}>
+                      <button key={name} onClick={() => load(newDoc(i))}>
                         <div className="mini">
                           <Mini k={seed(i).k} theme={0} />
                         </div>
@@ -2134,7 +2565,12 @@ function App() {
             backgroundPosition: pos.x + 'px ' + pos.y + 'px',
           }}
           onWheel={(e) => {
-            if (grab.current || drag.current || (e.target as Element).closest('.pages,.float,.sheet29'))
+            if (
+              grab.current ||
+              drag.current ||
+              marquee.current ||
+              (e.target as Element).closest('.pages,.float,.sheet29')
+            )
               return
             const b = e.currentTarget.getBoundingClientRect()
             if (e.shiftKey) {
@@ -2149,21 +2585,35 @@ function App() {
             className={'drawing' + (ghost ? ' dragging29' : '')}
             width="100%"
             height="100%"
-            onPointerDown={(e) => {
+            onPointerDownCapture={(e) => {
               if (!e.isPrimary) return
               suppress.current = false
-              if (e.button === 2) return
+              // Pan before node controls (including resize handles and relation bends)
+              // can take pointer capture. Right clicks are resolved on release.
+              if (e.button === 0 && !dragSpace.current && (!hand || e.shiftKey)) return
+              if (![0, 1, 2].includes(e.button)) return
+              e.stopPropagation()
+              menu('')
+              beginPan(e, true)
+            }}
+            onPointerDown={(e) => {
+              if (!e.isPrimary || e.button !== 0) return
               const el = e.target as Element,
                 node = el.closest('[data-node]')?.getAttribute('data-node')
               if (el.closest('.fold,[data-resize]') || (link && node) || ((e.ctrlKey || e.metaKey) && node))
                 return
-              if (!node && e.shiftKey && !link && e.button === 0) {
-                marquee.current = { ...model(e.clientX, e.clientY), keep: e.ctrlKey ? [sel, ...multi] : [] }
-                relation(-1)
+              if (!node && !link && !deck && (e.pointerType !== 'touch' || e.shiftKey)) {
+                marquee.current = {
+                  ...model(e.clientX, e.clientY),
+                  pointer: e.pointerId,
+                  add: e.ctrlKey || e.metaKey,
+                  previous: sel ? [sel, ...multi] : [],
+                  relation: rel,
+                }
                 e.currentTarget.setPointerCapture(e.pointerId)
                 return
               }
-              if (e.button === 0 && node && node !== shown.id && !hand && !dragSpace.current) {
+              if (node && node !== shown.id && !hand) {
                 const source = byID.get(node)
                 if (!source || deck) return
                 grab.current = {
@@ -2183,17 +2633,16 @@ function App() {
                 multiple([])
                 relation(-1)
               }
-              if (!node && link && e.button === 0) {
+              if (!node && link) {
                 linking('')
                 return
               }
-              drag.current = { x: e.clientX, y: e.clientY, left: pos.x, top: pos.y }
-              if (!node) e.currentTarget.setPointerCapture(e.pointerId)
+              beginPan(e, !node)
             }}
             onPointerMove={(e) => {
               if (!e.isPrimary) return
               if (marquee.current) {
-                marqueeMove(e.clientX, e.clientY)
+                if (marquee.current.pointer === e.pointerId) marqueeMove(e.clientX, e.clientY)
                 return
               }
               const a = grab.current
@@ -2218,20 +2667,44 @@ function App() {
                 return
               }
               const d = drag.current
-              if (d && e.buttons && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 3) {
-                suppress.current = true
-                e.currentTarget.setPointerCapture(e.pointerId)
-                panning(true)
-                mov({ ...pos, x: d.left + e.clientX - d.x, y: d.top + e.clientY - d.y })
+              if (
+                d &&
+                d.pointer === e.pointerId &&
+                e.buttons &&
+                (suppress.current || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 3)
+              ) {
+                if (!suppress.current) {
+                  suppress.current = true
+                  if (!e.currentTarget.hasPointerCapture(e.pointerId))
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                  panning(true)
+                }
+                moveCanvas(d, e.clientX, e.clientY)
               }
             }}
             onPointerUp={(e) => {
               if (!e.isPrimary) return
               if (marquee.current) {
-                marqueeMove(e.clientX, e.clientY)
+                if (marquee.current.pointer !== e.pointerId) return
+                if (marqueeMove(e.clientX, e.clientY)) {
+                  if (right) R('样式')
+                } else if (!suppress.current && !marquee.current.add) {
+                  select('')
+                  multiple([])
+                  relation(-1)
+                }
                 marquee.current = null
                 setRect(null)
-                if (right) R('样式')
+                return
+              }
+              const d = drag.current
+              if (d && d.pointer !== e.pointerId) return
+              // A quick release may be beyond the final coalesced pointermove.
+              if (d && (suppress.current || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 3)) {
+                suppress.current = true
+                moveCanvas(d, e.clientX, e.clientY)
+              } else if (d?.button === 2) {
+                contextAt(e.clientX, e.clientY, d.node)
                 return
               }
               const a = grab.current
@@ -2239,26 +2712,28 @@ function App() {
               if (a?.moving) finishBranch(a, e)
               cancelGesture()
             }}
-            onPointerCancel={cancelGesture}
+            onPointerCancel={abortGesture}
             onPointerLeave={(e) => {
               if (!e.currentTarget.hasPointerCapture(e.pointerId)) cancelGesture()
             }}
             onLostPointerCapture={(e) => {
-              if (e.target === e.currentTarget) cancelGesture()
+              if (e.target === e.currentTarget && (grab.current || drag.current || marquee.current))
+                abortGesture()
             }}
             onDoubleClick={(e) => {
-              if (!hand && !suppress.current && !(e.target as Element).closest('[data-node],[data-rel]'))
+              if (
+                !hand &&
+                !dragSpace.current &&
+                !suppress.current &&
+                !(e.target as Element).closest('[data-node],[data-rel]')
+              )
                 free(model(e.clientX, e.clientY))
             }}
             onContextMenu={(e) => {
               e.preventDefault()
-              if (suppress.current || (e.target as Element).closest('[data-node]')) return
-              anchor.current = model(e.clientX, e.clientY)
-              at({
-                x: Math.max(6, Math.min(innerWidth - 260, e.clientX)),
-                y: Math.min(innerHeight - 210, e.clientY),
-              })
-              menu('blank')
+              if (e.button === 2 || suppress.current) return
+              const id = (e.target as Element).closest('[data-node]')?.getAttribute('data-node')
+              contextAt(e.clientX, e.clientY, id || undefined)
             }}
           >
             <g
@@ -2281,18 +2756,7 @@ function App() {
                   />
                 )
               })}
-              {scene.edges.map(({ a, b, kind }) => (
-                <path
-                  key={b.topic.id}
-                  d={path(a, b, kind, b.topic.branchStyle || doc.line)}
-                  stroke={b.topic.branch || colorFor(doc, b)[b.d === 1 ? 1 : 5]}
-                  strokeDasharray={b.topic.branchDash ? '7 4' : undefined}
-                  fill="none"
-                  strokeWidth={b.topic.branchW ?? (b.d === 1 ? 2.3 : 1.65)}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              ))}
+              {edges}
               {doc.links.map(([i, j, r], idx) => {
                 const a = scene.byID.get(i),
                   b = scene.byID.get(j)
@@ -2326,52 +2790,7 @@ function App() {
                   pointerEvents="none"
                 />
               )}
-              {scene.nodes.map((n) => {
-                const t = n.topic
-                return (
-                  <g
-                    key={t.id}
-                    className={ghost && grab.current?.family.has(t.id) ? 'moving29' : undefined}
-                    onClick={(e) => choose(t.id, e.ctrlKey || e.metaKey)}
-                    onDoubleClick={() => {
-                      if (!hand && !link) editing(t.id)
-                    }}
-                    onContextMenu={(e) => {
-                      e.preventDefault()
-                      if (suppress.current) return
-                      reset()
-                      select(t.id)
-                      at({
-                        topicId: t.id,
-                        x: Math.max(6, Math.min(innerWidth - 260, e.clientX)),
-                        y: Math.max(6, Math.min(innerHeight - 770, e.clientY)),
-                      })
-                      menu('ctx')
-                    }}
-                  >
-                    <RenderNode
-                      doc={doc}
-                      n={n}
-                      active={
-                        ghost
-                          ? dropping === t.id || grab.current?.id === t.id
-                          : sel === t.id || multi.includes(t.id)
-                      }
-                      onFold={() => change({ fold: !t.fold }, t.id)}
-                      onTask={() => change({ task: !t.task }, t.id)}
-                      onNote={() => note(t.id)}
-                      onResize={(pw) => change({ pw }, t.id)}
-                      scale={pos.z}
-                      onPreview={() => view(t.pic!)}
-                      onLink={() => {
-                        select(t.id)
-                        multiple([])
-                        dataDialog('超链接', t.url)
-                      }}
-                    />
-                  </g>
-                )
-              })}
+              {topics}
               {ghost && alignGuide.x != null && (
                 <line
                   className="guide snapline28"
@@ -2610,6 +3029,7 @@ function App() {
                 items={[
                   ['自由主题', Move, () => free(anchor.current)],
                   ['粘贴分支', Clipboard, pasteBranch, !clipboard.current],
+                  ['全选节点', SquareDashed, selectAllNodes, false, 'Ctrl A'],
                   [
                     '回到中心主题',
                     Focus,
@@ -2630,10 +3050,17 @@ function App() {
               />
             </div>
           )}
-          <div className="stats">
-            <span>{nodes.length} 个节点</span>
-            <i />
-            {nodes.reduce((a, n) => a + n.t.replace(/\s/g, '').length, 0)} 字
+          <div className="stats" style={wh.w < 555 ? { display: 'none' } : undefined}>
+            <span>
+              {multi.length ? '已选 ' + (multi.length + 1) + ' / ' : ''}
+              {nodes.length} 个节点
+            </span>
+            {wh.w >= 670 && (
+              <>
+                <i />
+                {charCount} 字
+              </>
+            )}
           </div>
           {mini && (
             <div className="minimap">
@@ -2654,28 +3081,7 @@ function App() {
                   if (e.buttons) jump(e)
                 }}
               >
-                {graph.edges.map(({ a, b }) => (
-                  <line
-                    key={b.topic.id}
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke="#a4bae0"
-                    strokeWidth={5}
-                  />
-                ))}
-                {graph.nodes.map((n) => (
-                  <rect
-                    key={n.topic.id}
-                    x={n.x - n.w / 2}
-                    y={n.y - n.h / 2}
-                    width={n.w}
-                    height={n.h}
-                    rx={6}
-                    fill={n.d ? '#8ca9cf' : '#2878f8'}
-                  />
-                ))}
+                {miniature}
                 <rect
                   x={-pos.x / pos.z}
                   y={-pos.y / pos.z}
@@ -2688,17 +3094,29 @@ function App() {
               </svg>
             </div>
           )}
-          <div className="zoom">
-            <button
-              title="拖动画布 · 按住空格临时使用"
-              className={hand ? 'chosen' : ''}
-              onClick={() => {
-                reset()
-                setHand(!hand)
-              }}
-            >
-              <Hand />
-            </button>
+          <div className={wh.w < 415 ? 'zoom compact292' : 'zoom'}>
+            <div className="yz-ui pointer292">
+              <div className="yz-segment" role="group" aria-label="左键操作">
+                <button
+                  title="框选节点 · 左键拖空白，Ctrl 追加，右键或按住空格拖动平移"
+                  aria-label="框选"
+                  aria-pressed={!hand}
+                  onClick={() => choosePanMode(false)}
+                >
+                  <MousePointer2 />
+                  <span>框选</span>
+                </button>
+                <button
+                  title="拖动画布 · 左键平移，按住 Shift 在空白处临时框选"
+                  aria-label="平移"
+                  aria-pressed={hand}
+                  onClick={() => choosePanMode(true)}
+                >
+                  <Hand />
+                  <span>平移</span>
+                </button>
+              </div>
+            </div>
             <button title="小地图" className={mini ? 'chosen' : ''} onClick={() => mapOn(!mini)}>
               <MapIcon />
             </button>
@@ -2859,22 +3277,17 @@ function App() {
                     一键紧凑布局
                   </button>
                   <hr />
-                  <button
-                    className="new"
-                    onClick={() => mutate((r) => all(r).forEach((n) => (n.fold = false)), root.id)}
-                  >
+                  <button className="new" onClick={() => changeLevel('all')}>
                     展开全部
                   </button>
-                  <button
-                    className="new"
-                    onClick={() =>
-                      mutate((r) => {
-                        r.fold = false
-                        r.c.forEach((t) => (t.fold = true))
-                      }, root.id)
-                    }
-                  >
+                  <button className="new" onClick={() => changeLevel(1)}>
                     收起至一级
+                  </button>
+                  <button className="new" onClick={() => changeLevel(0)}>
+                    全部收起
+                  </button>
+                  <button className="new" onClick={() => showFonts(true)}>
+                    统一全图字体
                   </button>
                 </>
               )}
@@ -2917,8 +3330,15 @@ function App() {
                         onChange={(e) => change({ font: e.target.value || undefined })}
                       >
                         <option value="">默认字体</option>
-                        {['微软雅黑', '宋体', '黑体', '楷体', 'Arial'].map((k) => (
-                          <option key={k}>{k}</option>
+                        {target.font && !fontAvailable(target.font) && (
+                          <option value={target.font} disabled>
+                            {fontLabel(target.font)}（未载入）
+                          </option>
+                        )}
+                        {availableFonts().map((k) => (
+                          <option key={k} value={k}>
+                            {fontLabel(k)}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -3290,10 +3710,12 @@ function App() {
                   ['编辑文字', '双击 / F2'],
                   ['移动分支', '拖至新父节点'],
                   ['调整同级顺序', 'Alt + ↑ / ↓'],
-                  ['移动画布', '拖空白 / 中心 / 空格 + 拖动'],
+                  ['移动画布', '右键拖动 / 空格 + 左键拖动'],
                   ['自由主题', '双击空白 / Insert'],
                   ['插入图片', '拖放 / Ctrl + V'],
-                  ['多选节点', 'Ctrl + 单击 / Shift 拖框'],
+                  ['框选节点', '左键拖空白，平移模式下加 Shift'],
+                  ['追加选择', 'Ctrl + 单击或框选'],
+                  ['全选节点', 'Ctrl + A（含折叠节点）'],
                   ['局部文字样式', '双击后选中文字'],
                   ['大纲调整层级', 'Tab / Shift + Tab'],
                   ['移动到同级', '拖到目标上沿或下沿'],
@@ -3319,6 +3741,7 @@ function App() {
   )
 }
 async function start() {
+  await restoreFonts().catch(() => {})
   try {
     await connect()
     const d = await readCache(storageKey)

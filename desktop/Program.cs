@@ -10,8 +10,8 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("电商腿毛哥 · 思维导图")]
-[assembly: AssemblyVersion("2.9.1.0")]
-[assembly: AssemblyInformationalVersion("2.9.1")]
+[assembly: AssemblyVersion("2.9.2.0")]
+[assembly: AssemblyInformationalVersion("2.9.2")]
 sealed class Editor : Form
 {
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -21,7 +21,7 @@ sealed class Editor : Form
     Editor(bool smoke)
     {
         test = smoke;
-        Text = "电商腿毛哥  ·  思维导图 2.9.1   预览版";
+        Text = "电商腿毛哥  ·  思维导图 2.9.2   预览版";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1050,680);
         ClientSize = new Size(1500,900);

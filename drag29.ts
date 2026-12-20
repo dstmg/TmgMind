@@ -8,6 +8,7 @@ export type Grab = Point & {
   start: Point
   source: Box
   family: Set<string>
+  excluded?: Set<string>
   moving: boolean
 }
 
@@ -38,11 +39,11 @@ export function previewGraph(graph: Graph, byID: Map<string, Box>, a: Grab | nul
     moved.set(n.topic.id, result)
     return result
   })
-  const edges = graph.edges.map((e) => ({
-    ...e,
-    a: moved.get(e.a.topic.id) || e.a,
-    b: moved.get(e.b.topic.id) || e.b,
-  }))
+  const edges = graph.edges.map((e) => {
+    const a = moved.get(e.a.topic.id)
+    const b = moved.get(e.b.topic.id)
+    return a || b ? { ...e, a: a || e.a, b: b || e.b } : e
+  })
   const marks = graph.marks.map((m) =>
     m.owner && family.has(m.owner) ? { ...m, x: (m.x || 0) + dx, y: (m.y || 0) + dy } : m,
   )

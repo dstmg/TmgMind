@@ -3,11 +3,11 @@
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "scripts": {
     "package:source": "node package-source.mjs",
     "build": "tsc --noEmit && node build.mjs",
-    "test": "node check-layout.mjs && node test.mjs && node gestures.mjs && node sheet.mjs && node rich.test.mjs --browser && node import25.test.mjs && node commerce.test.mjs && node editor25.test.mjs && node commerce-flow.mjs && node metrics.test.mjs && node excel28.test.mjs --browser && node import-ui28.mjs && node insights.test.mjs && node workspace28.test.mjs && node regression29.test.mjs && node typography29.mjs --browser && node drag29.test.mjs && node ai29.test.mjs && node ai-ui29.mjs && node ai-large29.mjs && node persistence291.test.mjs && node release291.test.mjs && node package-source.test.mjs"
+    "test": "node check-layout.mjs && node test.mjs && node gestures.mjs && node sheet.mjs && node rich.test.mjs --browser && node import25.test.mjs && node commerce.test.mjs && node editor25.test.mjs && node commerce-flow.mjs && node metrics.test.mjs && node excel28.test.mjs --browser && node import-ui28.mjs && node insights.test.mjs && node workspace28.test.mjs && node regression29.test.mjs && node typography29.mjs --browser && node drag29.test.mjs && node ai29.test.mjs && node ai-ui29.mjs && node ai-large29.mjs && node persistence291.test.mjs && node release291.test.mjs && node levels292.test.mjs && node gesture292.test.mjs && node editor292.test.mjs && node package-source.test.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",

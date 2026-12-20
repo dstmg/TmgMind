@@ -309,6 +309,7 @@ export function layout(root: Topic, k: number, horizontal = 54, vertical = 22, a
     summaries: { item: Topic; parent: Topic }[] = []
   function strip(n: Topic): Topic {
     originals.set(n.id, n)
+    if (n.fold) return { ...n, c: [] }
     const c: Topic[] = []
     for (const child of n.c) {
       if (child.float) floaters.push(strip(child))

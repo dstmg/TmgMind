@@ -30,7 +30,7 @@ const browser=await chromium.launch({channel:'chrome'})
 try {
  const page=await browser.newPage({viewport:{width:1440,height:890}})
  page.setDefaultTimeout(4500)
- await page.goto(pathToFileURL('交付/电商腿毛哥-思维导图2.9.1.html').href)
+ await page.goto(pathToFileURL('交付/电商腿毛哥-思维导图2.9.2.html').href)
  await page.locator('input[accept*="xmind"]').setInputFiles(path)
  await page.locator('[data-node]').filter({hasText:'投产比 3.50'}).first().waitFor()
  await page.getByRole('button',{name:'趋势对比',exact:true}).click()

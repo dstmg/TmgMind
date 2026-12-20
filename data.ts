@@ -1,4 +1,5 @@
 import type { Topic } from './layout'
+import { validFont } from './fonts292.ts'
 import { cleanRuns } from './rich.ts'
 export const themes = [
   ['晴空蓝', '#2878F8', '#E6F0FF', '#1658BD', '#243958', '#78A9FC', '#ffffff'],
@@ -206,7 +207,7 @@ export function clean(o: any): Doc {
       n.offset = { x: v.offset.x, y: v.offset.y }
     if (v.float && [v.float.x, v.float.y].every((a) => Number.isFinite(a) && Math.abs(a) < 1e7))
       n.float = { x: v.float.x, y: v.float.y }
-    if (['微软雅黑', '宋体', '黑体', '楷体', 'Arial'].includes(v.font)) n.font = v.font
+    if (validFont(v.font)) n.font = v.font
     if (['直线', '折线', '圆角折线', '曲线'].includes(v.branchStyle)) n.branchStyle = v.branchStyle
     for (const [k, min, max] of [
       ['shape', 0, 26],

@@ -448,8 +448,11 @@ export function Boundaries({
 }) {
   return (
     <>
-      {nodes.flatMap(({ topic: p }) =>
-        (p.boundaries || []).map(({ ids, title }, i) => {
+      {nodes.flatMap(({ topic: p }) => {
+        if (!p.boundaries?.length) return []
+        // During a drag the preview topic may be a copy with a temporary offset.
+        const children = new Set(p.c.map((child) => child.id))
+        return p.boundaries.map(({ ids, title }, i) => {
           const group: Box[] = []
           function collect(n: Box) {
             group.push(n)
@@ -460,7 +463,7 @@ export function Boundaries({
           }
           for (const id of ids) {
             const n = byID.get(id)
-            if (n && p.c.includes(n.topic)) collect(n)
+            if (n && children.has(id)) collect(n)
           }
           if (!group.length) return null
           const z = bounds(group),
@@ -507,8 +510,8 @@ export function Boundaries({
               )}
             </g>
           )
-        }),
-      )}
+        })
+      })}
     </>
   )
 }

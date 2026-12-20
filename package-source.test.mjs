@@ -15,6 +15,8 @@ test('源码 ZIP 可复现，保留说明与图标，剔除构建缓存、工作
     'assets/cover.svg',
     'docs/guide.md',
     'docs/screenshots/home.png',
+    'docs/screenshots/levels.png',
+    'docs/screenshots/fonts.png',
     'docs/screenshots/excel.png',
     'docs/screenshots/promotion.png',
     'docs/screenshots/trend.png',

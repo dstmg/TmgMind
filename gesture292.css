@@ -1,0 +1,47 @@
+.canvas:not(.hand):not(.pan):not(.connecting) > .drawing {
+  cursor: default;
+}
+.canvas.hand.pan .drawing * {
+  cursor: grabbing !important;
+}
+.zoom .pointer292 .yz-segment {
+  vertical-align: middle;
+  border-radius: 7px;
+  border: 0;
+  padding: 2px;
+}
+.zoom .pointer292 .yz-segment button {
+  gap: 4px;
+  height: 26px;
+  width: auto;
+  padding: 0 7px;
+  font: 12px var(--yz-font);
+  border-radius: 6px;
+}
+.zoom .pointer292 .yz-segment button[aria-pressed='true'] {
+  color: var(--blue);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #283e5f18;
+}
+.zoom > button:nth-child(2) {
+  width: auto;
+}
+.zoom.compact292 {
+  right: 6px;
+  max-width: calc(100% - 12px);
+  overflow-x: auto;
+}
+.compact292 .pointer292 span {
+  display: none;
+}
+.compact292 .pointer292 .yz-segment button {
+  padding: 0 4px;
+}
+.zoom.compact292 button {
+  min-width: 27px;
+}
+
+/* This rule applies only inside the editor. Standalone SVGs show the entire map. */
+.canvas .drawing [data-scene]:not(.measure292) > .offscreen292 {
+  display: none;
+}

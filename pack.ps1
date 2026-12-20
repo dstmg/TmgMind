@@ -122,7 +122,7 @@ try {
     npm run build
     if ($LASTEXITCODE) { throw 'Browser build failed' }
 
-    $version = '2.9.1'
+    $version = '2.9.2'
     $out = Join-Path $PSScriptRoot "交付/TmgMind-$version"
     [void][IO.Directory]::CreateDirectory($out)
     $core = 'Microsoft.Web.WebView2.Core.dll'
@@ -163,10 +163,13 @@ Ctrl+O 打开 .tmg.json 或 .xmind 文件。Ctrl+S 另存可编辑副本。
 自动保存和历史版本不能替代独立备份。请核对导出的图片、备注与经营数据后再分享。
 
 画布操作
-拖动空白处平移画布，滚轮缩放，Ctrl+0 适应画布。
+左键拖动空白处框选，Ctrl+A 全选。右键拖动或空格+左键平移，单点右键打开菜单。底部可切换框选与平移。
+顶部「展开」「收起」「层级」控制当前画布。Ctrl+0 查看全图。
+顶部「字体」可仅改字体或应用作者推荐样式，支持 Ctrl+Z 撤销。默认保留原文件样式。
+选用其他字体时，先单独解压字体包，再点「添加本机字体」并选中 OTF 或 TTF 文件，无需安装到系统。
 双击编辑，Tab 添加子主题，Enter 添加同级，Ctrl+Z 撤销，Ctrl+Y 重做。
 普通逻辑图和架构图可直接拖动分支保留层级。Shift 拖到空白处转自由主题，Esc 取消。
-Shift 拖动空白处框选。选中节点后可用浮动工具条设置样式与跳转。
+平移模式下可用 Shift 拖动空白处框选。选中节点后可用浮动工具条设置样式与跳转。
 F8 演示，方向键翻页，Esc 退出。
 
 电商工具

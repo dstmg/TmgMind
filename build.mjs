@@ -39,7 +39,10 @@ const r = await build({
   legalComments: 'inline',
 })
 const icon = readFileSync('assets/icon-32.png').toString('base64')
-const notices = readFileSync('THIRD_PARTY_NOTICES.md', 'utf8').replaceAll('--', '—')
+// Keep the embedded notice byte-identical across LF and CRLF checkouts.
+const notices = readFileSync('THIRD_PARTY_NOTICES.md', 'utf8')
+  .replace(/\r?\n/g, '\r\n')
+  .replaceAll('--', '—')
 const licenses = ['react', 'react-dom', 'scheduler', 'lucide-react', 'fflate']
   .map((pkg) => pkg + '\n' + readFileSync('node_modules/' + pkg + '/LICENSE', 'utf8'))
   .join('\n')
@@ -47,7 +50,7 @@ const licenses = ['react', 'react-dom', 'scheduler', 'lucide-react', 'fflate']
 mkdirSync('dist', { recursive: true })
 writeFileSync(
   'dist/index.html',
-  '<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>电商腿毛哥 · 思维导图 2.9.1</title><link rel="icon" href="data:image/png;base64,' +
+  '<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>电商腿毛哥 · 思维导图 2.9.2</title><link rel="icon" href="data:image/png;base64,' +
     icon +
     '"><style>' +
     (
@@ -62,6 +65,8 @@ writeFileSync(
           'workspace28.css',
           'editor29.css',
           'ai29.css',
+          'gesture292.css',
+          'editor292.css',
         ]
           .map((name) => readFileSync(name, 'utf8'))
           .join('\n'),

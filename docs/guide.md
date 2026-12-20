@@ -1,4 +1,4 @@
-# TmgMind 2.9.1 使用手册
+# TmgMind 2.9.2 使用手册
 
 [返回首页与下载](../README.md) · [编辑和导出](#编辑和导出) · [表格与运营](#表格历史和运营工具) · [本地构建](#开发和验证)
 
@@ -17,7 +17,7 @@
 
 - Excel 可选工作表、表头行和字段对应。导入前请核对合计、金额、归因、日期、编号预览。区间和部分指数按原文进备注。单击「刷新数据」可先看匹配结果。
 - 左侧「趋势对比」「节点公式」「推广诊断」使用当前画布或所选分支。竞品对照支持并排查看内嵌主图，远程图片不会自动下载。
-- 拖空白平移，滚轮缩放，Ctrl+0 看全图。Shift 拖动框选，Ctrl 点选多个节点。Ctrl+C 复制，切换画布选中目标后 Ctrl+V 粘贴。按住 Alt 拖动可暂时关闭自由主题吸附。
+- 右键拖动或空格加左键平移，滚轮缩放，Ctrl+0 看全图。左键在空白处拖动框选，Ctrl 点选多个节点，Ctrl+A 全选。在平移模式下可用 Shift 拖动框选。Ctrl+C 复制，切换画布选中目标后 Ctrl+V 粘贴。按住 Alt 拖动可暂时关闭自由主题吸附。
 - 双击编辑，Tab 加子主题，Enter 加同级，Ctrl+Z / Y 撤销重做。使用节点浮动工具条可批量改样式、复制或设置跨画布跳转。
 - F8 演示，方向键翻页，Esc 退出。「更多 → 历史版本」可手动保存或恢复整份导图，删除分支、刷新和切换文档前自动保存快照。
 - Ctrl+O 打开旧版 .tmg.json 或 .xmind。Ctrl+S 另存可编辑副本。本机缓存不能代替独立备份。
@@ -89,7 +89,7 @@ npm test
 构建输出在 `dist/index.html`。Windows 打包脚本使用 .NET Framework 自带编译器。首次还原 WebView2 依赖可在 PATH 提供 .NET 10 SDK，已有本地包缓存时可直接构建。打包后请在独立的 `verify` 工作目录中运行便携版自检，然后核对压缩包。测试用模拟数据和本地拦截，不需要付费密钥。先运行上面的测试以生成示例文件，再在项目根目录执行以下命令。
 
 ```powershell
-$exe = (Get-Item -LiteralPath '交付/TmgMind-2.9.1/TmgMind2.exe').FullName
+$exe = (Get-Item -LiteralPath '交付/TmgMind-2.9.2/TmgMind2.exe').FullName
 $probe = Start-Process -FilePath $exe -WorkingDirectory (Get-Item -LiteralPath verify).FullName -WindowStyle Hidden -ArgumentList '--smoke' -Wait -PassThru
 if ($probe.ExitCode) { throw '桌面自检失败' }
 node release-check.mjs
@@ -103,6 +103,18 @@ npm run package:source
 - `import25.ts`、`workflow28.ts`、`metrics.ts`、`commerce.ts`、`excel28.ts` 处理导入、刷新、指标、诊断和导出。`AIChat.tsx`、`mapContext29.ts` 与 `ai29.ts` 负责模型设置、发送范围和对话。
 - 只有确定可公开的二维码才放入 `assets/author-wechat.jpg` 与 `assets/author-account.png` 并重新构建。未配置时仍可离线阅读作者寄语。请勿将任何个人密钥打包。
 - 组件版本与权限范围见 [第三方组件与来源说明](../THIRD_PARTY_NOTICES.md)。项目使用[自定义许可](../LICENSE)，含收费限制。
+
+## 2.9.2 更新
+
+Windows 用户先用 Ctrl+S 保存独立副本，关闭旧版再启动新版。2.9 系列共用自动保存缓存。下载入口见[新版安装包和可选字体](https://github.com/dstmg/TmgMind/releases/tag/v2.9.2)，也可回到 [2.9.1](https://github.com/dstmg/TmgMind/releases/tag/v2.9.1)。
+
+- 拖动大图时按视野分块绘制节点。小地图、整图适配和导出使用完整范围。手动折叠的内容仍保持折叠，想导出全部层级请先点「展开」。
+- 底部可切换「框选」和「平移」，记住左键偏好。平移模式下使用格式刷，点完目标节点后会自动恢复平移。
+- 修复快速松手后画布位置有偏差、拖动分支时分组外框消失，以及整图收起后新增自由主题或图片藏在中心主题下的问题。
+
+顶部增加字体、展开、收起和层级。打开原文件时默认保留支持的格式。先选字体再点「设为新建默认」，勾选导入偏好之后，新打开的导图会自动统一，Ctrl+Z 可恢复本次导入时的字体。作者推荐样式重置字号和节点粗细，不删除文字、颜色和局部强调。
+
+字体文件在本地载入，仅导出图片时临时用于绘制，SVG、XMind 和原生导图不包含字体文件，部分字体在其他设备上可能回退。使用可选字体时先解压独立的字体 ZIP，再在「字体 → 添加本机字体」中选择 TTF 或 OTF 文件。移除字体不会改动原始字体文件。
 
 ## 2.9.1 更新
 

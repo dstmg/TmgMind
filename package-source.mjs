@@ -5,7 +5,19 @@ import { pathToFileURL } from 'node:url'
 import { zipSync, unzipSync } from 'fflate'
 
 // 新增可公开的源码、测试或说明时在这里逐项登记，不扫描工作区或构建目录。
-const extraFiles = ['FindPanel.tsx', 'persistence291.test.mjs', 'release291.test.mjs']
+const extraFiles = [
+  'FontPanel292.tsx',
+  'fonts292.ts',
+  'editor292.css',
+  'editor292.test.mjs',
+  'gesture292.css',
+  'gesture292.test.mjs',
+  'levels292.ts',
+  'levels292.test.mjs',
+  'FindPanel.tsx',
+  'persistence291.test.mjs',
+  'release291.test.mjs',
+]
 const sourceFiles = [
   '.gitignore',
   'README.md',
@@ -25,6 +37,8 @@ const sourceFiles = [
   'assets/cover.svg',
   'docs/guide.md',
   'docs/screenshots/home.png',
+  'docs/screenshots/levels.png',
+  'docs/screenshots/fonts.png',
   'docs/screenshots/excel.png',
   'docs/screenshots/promotion.png',
   'docs/screenshots/trend.png',

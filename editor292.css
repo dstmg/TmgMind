@@ -1,0 +1,339 @@
+header .tools {
+  position: relative;
+  left: auto;
+  transform: none;
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: clamp(1px, 0.36vw, 8px);
+  min-width: 0;
+}
+header .tools > button {
+  flex: 0 1 56px;
+  min-width: 42px;
+  padding: 0 1px;
+}
+header .tools > button:is([data-tool='展开'], [data-tool='收起'], [data-tool='层级'], [data-tool='字体']) {
+  flex-basis: 48px;
+  min-width: 32px;
+}
+.tools > button[data-tool='展开'] {
+  margin-left: 10px;
+  position: relative;
+}
+.tools > button[data-tool='展开']::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 11px;
+  height: 34px;
+  border-left: 1px solid var(--border);
+}
+.tools > button[data-tool='字体'] svg,
+.tools > button[data-tool='层级'] svg {
+  color: var(--blue);
+}
+header .levels292 {
+  right: 12%;
+  width: 176px;
+}
+header .levels292 div {
+  font-size: 12px;
+  color: #64748b;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+header .tools .float.end:not(.levels292) {
+  right: 0;
+}
+@media (max-width: 1300px) {
+  header {
+    gap: 6px;
+    padding: 0 11px;
+  }
+  header .tools {
+    gap: 1px;
+  }
+  .name strong {
+    max-width: 110px;
+  }
+}
+@media (max-width: 1160px) {
+  .history button:not(:first-child) {
+    display: none;
+  }
+  .exports > button:first-child {
+    display: none;
+  }
+  .history {
+    padding-left: 4px;
+  }
+}
+@media (max-width: 1010px) {
+  header .tools > button {
+    font-size: 11px;
+  }
+  .name strong {
+    max-width: 87px;
+  }
+  .exports .blue {
+    padding: 0 10px;
+  }
+  header .tools > button[data-tool='展开'] {
+    margin-left: 5px;
+  }
+}
+@media (max-width: 950px) {
+  .name {
+    display: none;
+  }
+  .history {
+    display: none;
+  }
+}
+@media (max-width: 805px) {
+  header .tools > button:is([data-tool='备注'], [data-tool='外框']) {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    gap: 3px;
+    padding: 0 4px;
+    height: 60px;
+  }
+  header .tools > button {
+    min-width: 33px;
+    font-size: 10px;
+    gap: 3px;
+    line-height: 12px;
+    white-space: normal;
+  }
+  header .tools > button svg {
+    width: 16px;
+  }
+  .exports .blue {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .exports .blue svg,
+  .exports > button.settings {
+    display: none;
+  }
+  .logo,
+  .logo img {
+    width: 29px;
+    height: 29px;
+  }
+}
+@media (max-width: 484px) {
+  header {
+    flex-wrap: wrap;
+    height: auto;
+    justify-content: space-between;
+    padding: 4px 7px;
+  }
+  header .tools {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  header .tools > button {
+    height: 39px;
+  }
+  .exports .blue svg,
+  .exports > button.settings,
+  .file .name {
+    display: flex;
+  }
+  .file .name strong {
+    font-size: 12px;
+    max-width: 148px;
+  }
+  .file .name small {
+    display: none;
+  }
+  .tools > button[data-tool='展开']::before {
+    display: none;
+  }
+  header .tools > button:is([data-tool='自由主题'], [data-tool='同级主题']) {
+    min-width: 42px;
+    white-space: nowrap;
+  }
+  header .tools > button {
+    min-width: 26px;
+    flex: 1 1 auto;
+  }
+  header .tools > button[data-tool='展开'] {
+    margin-left: 0;
+  }
+}
+dialog.font292 {
+  margin: auto;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #dce6f4;
+  border-radius: 16px;
+  max-width: calc(100vw - 24px);
+  width: 486px;
+  max-height: calc(100dvh - 28px);
+  box-shadow: 0 16px 66px #14274332;
+  overscroll-behavior: contain;
+  --yz-main: #2878f8;
+}
+.font292::backdrop {
+  background: #12274747;
+}
+.font292-body {
+  padding: 18px 22px;
+}
+.title292,
+.row292,
+.style292,
+.fontFoot292,
+.pref292 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.title292 {
+  color: var(--blue);
+  margin-bottom: 14px;
+}
+.title292 h2 {
+  font: 600 16px/1.4 var(--yz-font);
+  color: #142744;
+  margin: 0;
+}
+.title292 button {
+  margin-left: auto;
+  width: 27px;
+  height: 27px;
+  color: #506582;
+}
+.preview292 {
+  background: linear-gradient(110deg, #f2f7ff, #f9fbff);
+  border: 1px solid #e1ebfe;
+  border-radius: 10px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  align-items: center;
+  padding: 13px 10px;
+  color: #203d6c;
+}
+.preview292 strong {
+  font-size: 21px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #175cd2;
+}
+.preview292 span {
+  font-size: 14px;
+}
+.fontGrid292 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 14px 0;
+}
+.fontGrid292 button {
+  font-size: 15px;
+  border: 1px solid var(--border);
+  min-height: 40px;
+  padding: 6px 10px;
+  gap: 4px;
+  position: relative;
+}
+.fontGrid292 button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fontGrid292 .pick292 {
+  color: #125ecf;
+  border-color: #4288ff;
+  background: #edf5ff;
+}
+.fontGrid292 button svg {
+  flex: none;
+}
+.font292 .row292 button {
+  gap: 5px;
+  font-size: 12px;
+  padding: 5px 7px;
+}
+.row292 .favorite292 {
+  margin-left: auto;
+  color: #2269d9;
+}
+.row292 .remove292 {
+  color: #a9443c;
+}
+.font292 small,
+.tip292 {
+  display: block;
+  font-size: 12px;
+  color: #65758d;
+  line-height: 1.6;
+}
+.tip292 {
+  margin: 9px 0;
+}
+.font292 .pref292 {
+  cursor: pointer;
+  justify-content: flex-start;
+  min-height: 24px;
+  color: #324a68;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.font292 input[type='checkbox'] {
+  appearance: auto;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.font292 p[role='status'] {
+  margin: 7px 0;
+  color: #1857be;
+  font-size: 12px;
+}
+.style292,
+.fontFoot292 {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+}
+.style292 small,
+.fontFoot292 small {
+  margin-top: 3px;
+}
+.fontFoot292 {
+  padding-bottom: 0;
+}
+.fontFoot292 .seg {
+  margin: 0;
+}
+.fontFoot292 .seg button {
+  padding: 5px 10px;
+}
+.fontFoot292 .yz-main {
+  min-width: 100px;
+}
+@media (max-width: 440px) {
+  .fontGrid292 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row292 {
+    flex-wrap: wrap;
+  }
+  .font292-body {
+    padding: 14px;
+  }
+  .fontFoot292 {
+    flex-wrap: wrap;
+  }
+}

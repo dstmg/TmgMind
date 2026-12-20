@@ -1,3 +1,4 @@
+import { knownFamily } from './fonts292.ts'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import { clean, seed, uid, type Doc, type Page } from './data.ts'
 import type { Topic } from './layout'
@@ -217,6 +218,8 @@ export async function importMap(file: File): Promise<Doc> {
     const task = t.markers?.find((v: any) => String(v.markerId || v).startsWith('task-'))
     if (task) n.task = (task.markerId || task) === 'task-done'
     if (d && t.structureClass && s.layout == null) n.layout = layoutOf(t.structureClass)
+    const family = knownFamily(p['fo:font-family'])
+    if (family) n.font = family
     if (p['fo:font-size']) n.size = parseInt(p['fo:font-size'])
     if (p['fo:font-weight']) n.bold = p['fo:font-weight'] === 'bold'
     if (p['fo:font-style']) n.italic = p['fo:font-style'] === 'italic'
@@ -491,6 +494,7 @@ export function exportMap(d: Doc, xml = false) {
     const props = {
       'svg:fill': n.fill,
       'fo:color': n.ink,
+      'fo:font-family': n.font?.startsWith('TMGFont') ? undefined : n.font,
       'fo:font-size': n.size ? n.size + 'pt' : undefined,
       'fo:font-weight': n.bold == null ? undefined : n.bold ? 'bold' : 'normal',
       'fo:font-style': n.italic ? 'italic' : undefined,

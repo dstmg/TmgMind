@@ -2,9 +2,9 @@
 
 # <img src="assets/icon-128.png" width="36" alt=""> 电商腿毛哥 · 思维导图 TmgMind
 
-**[下载 Windows 便携版（约 700 KB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/TmgMind-2.9.1-Windows-x64.zip)　｜　[下载离线网页版（约 928 KB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/TmgMind-2.9.1.html)　｜　[下载通勤杯复盘示例](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/TmgMind-demo.tmg.json)**
+**[下载 Windows 便携版（约 707 KB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2-Windows-x64.zip)　｜　[下载离线网页版（约 950 KB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2.html)　｜　[下载通勤杯复盘示例](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-demo.tmg.json)**
 
-2.9.1 预览版 · 支持 XMind 导入导出 · 可选 DeepSeek 和自定义模型 · [全部版本](https://github.com/dstmg/TmgMind/releases) · [使用手册](docs/guide.md) · [反馈问题](https://github.com/dstmg/TmgMind/issues)
+[2.9.2 预览版 · 大图拖动优化](https://github.com/dstmg/TmgMind/releases/tag/v2.9.2) · 支持 XMind 导入导出 · 可选 DeepSeek 和自定义模型 · [全部版本](https://github.com/dstmg/TmgMind/releases) · [使用手册](docs/guide.md) · [反馈问题](https://github.com/dstmg/TmgMind/issues)
 
 我是电商腿毛哥，做了 15 年电商。之前有朋友加我微信，问我用的思维导图在哪里下载。找了一圈，很多软件要收费，能直接拿来算推广投产、做店铺复盘的又很少。人家本来只想要个下载地址，结果我这个不懂代码的，自己折腾了一个出来。
 
@@ -16,15 +16,15 @@
 
 | 你想怎么用 | 下载和打开方式 |
 | --- | --- |
-| 在 Windows 电脑上长期用 | [Windows x64 便携版](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/TmgMind-2.9.1-Windows-x64.zip) · **完整解压**，双击 `TmgMind2.exe`。保留同目录的 DLL 文件。 |
-| 先试试，或者不用 Windows | [单文件 HTML](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/TmgMind-2.9.1.html) · 保存到电脑，用桌面版 Chrome 或 Edge 打开。日常编辑、表格分析和文件转换可离线使用。 |
-| 想照着下面的截图操作 | [通勤杯推广复盘](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/TmgMind-demo.tmg.json) · 打开软件，按 **Ctrl+O** 选择下载好的示例。里面都是模拟数据，可以放心改。 |
+| 在 Windows 电脑上长期用 | [Windows x64 便携版](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2-Windows-x64.zip) · **完整解压**，双击 `TmgMind2.exe`。保留同目录的 DLL 文件。 |
+| 先试试，或者不用 Windows | [单文件 HTML](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2.html) · 保存到电脑，用桌面版 Chrome 或 Edge 打开。日常编辑、表格分析和文件转换可离线使用。 |
+| 想照着下面的截图操作 | [通勤杯推广复盘](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-demo.tmg.json) · 打开软件，按 **Ctrl+O** 选择下载好的示例。里面都是模拟数据，可以放心改。 |
 
-Windows 版需要 .NET Framework 4.6.2 或更高版本和 Edge WebView2 运行时。日常使用无需安装 Node.js，也不用配置 AI。GitHub 的绿色 **Code → Download ZIP** 下载的是开发源码。想核对文件可以下载 [SHA256 校验值](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/SHA256SUMS.txt)。
+Windows 版需要 .NET Framework 4.6.2 或更高版本和 Edge WebView2 运行时。日常使用无需安装 Node.js，也不用配置 AI。GitHub 的绿色 **Code → Download ZIP** 下载的是开发源码。想核对文件可以下载 [SHA256 校验值](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/SHA256SUMS.txt)。
 
-> **保留一份自己的导图。** 按 Ctrl+S 保存可编辑的 `.tmg.json` 文件。浏览器清理缓存、移动 HTML 文件或更换电脑，都可能找不到原来的自动保存。Windows 2.9 和 2.9.1 共用缓存，升级前先另存副本，再关掉旧版。
+> **保留一份自己的导图。** 按 Ctrl+S 保存可编辑的 `.tmg.json` 文件。浏览器清理缓存、移动 HTML 文件或更换电脑，都可能找不到原来的自动保存。Windows 2.9、2.9.1 和 2.9.2 共用本机缓存。升级前先另存副本，关掉旧版，再把新版解压到新文件夹。[旧版 2.9.1 下载](https://github.com/dstmg/TmgMind/releases/tag/v2.9.1)
 
-## 从一张空白导图开始
+## 从一张导图开始
 
 第一次打开会看到这张「新品上市计划」。双击改标题，按 Tab 加子主题，按 Enter 加同级主题。想从头开始，点左上角蓝色图标，选「新建空白导图」。左边的电商工具可以收起来，右边可以换配色、线条和节点样式。
 
@@ -39,9 +39,41 @@ Windows 版需要 .NET Framework 4.6.2 或更高版本和 Edge WebView2 运行�
 
 </details>
 
+## 2.9.2 更新了什么
+
+**拖动大图更顺了。** 从 XMind 导入几百、几千个节点的导图后，可以先按 **Ctrl+0** 看全图，再滚动鼠标放大到正在看的分支。拖动时，软件会跳过屏幕外的节点绘制，导出图片时仍然保留整张图的内容。
+
+| 想做什么 | 怎么操作 |
+| --- | --- |
+| 框选几条分支 | 在空白处按住左键拖出选框，按住 Ctrl 可以追加选择。Ctrl+A 选中当前画布的全部节点，包括折叠的内容。聚焦时只选中当前分支。 |
+| 移动整张图 | 右键拖动，或按住空格再用左键拖动。习惯左键拖图，可以在右下角点「平移」，软件会记住。此时按住 Shift 拖空白处仍能框选。 |
+| 开会先讲大纲 | 点顶部「层级 → 展开至一级」。需要细节时切到二级或三级。「展开」显示所有层级，「收起」只留中心主题。选中一个节点按 F4 可单独展开或折叠分支。 |
+| 给导入的导图统一字体 | 点顶部「字体」。想保留原有字号，选好字体点「只换字体」。想连标题大小、粗细一起调整，点「作者推荐样式 → 一键应用」。折叠的节点也会一起调整。 |
+
+<details>
+<summary>查看层级菜单和全图字体设置</summary>
+
+![在层级菜单中选择显示几级分支](docs/screenshots/levels.png)
+
+![全图字体设置，可以预览、只换字体或应用作者推荐样式](docs/screenshots/fonts.png)
+
+</details>
+
+### 可选字体
+
+直接用电脑已有的字体就能开始。喜欢下面两款字体的朋友，按需下载其中一款即可。
+
+[思源黑体 CN 常规（7.33 MB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/SourceHanSansCN-Regular-2.005.zip) · [霞鹜文楷常规（12.91 MB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/LXGWWenKai-Regular-1.530.zip)
+
+1. 解压字体包，点「字体 → 添加本机字体」，选解压出的 OTF 或 TTF 文件。无需安装到系统。
+2. 有多个画布时，选「当前画布」或「全部画布」，再点「只换字体」。不满意可以按 Ctrl+Z 撤销。
+3. 想以后都用这款字体，点「设为新建默认」。需要导入时也统一，再勾选「导入时也使用新建默认字体」。
+
+字体文件只保存在本机。发给同事继续编辑时，对方也要有相应字体。想让对方看到相同字形，可以直接导出 PNG。两个独立字体包内均附原作者的许可和来源。
+
 ## 跟着做一次推广复盘
 
-下面的图片都截自 2.9.1。第一步用软件自带的两行试用数据，后面几步用可下载的[通勤杯复盘示例](https://github.com/dstmg/TmgMind/releases/download/v2.9.1/TmgMind-demo.tmg.json)，额外填了目标、历史数据和待办。
+本文的 9 张实图均来自 2.9.2。第一步用软件自带的两行试用数据，后面几步用可下载的[通勤杯复盘示例](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-demo.tmg.json)，额外填了目标、历史数据和待办。
 
 ### 1. 先核对导入的数字
 
@@ -111,15 +143,19 @@ Windows 版需要 .NET Framework 4.6.2 或更高版本和 Edge WebView2 运行�
 | --- | --- |
 | 改标题、标题内换行 | 双击节点，编辑时按 Shift+Enter 换行 |
 | 增加子主题、同级主题 | Tab、Enter |
-| 平移、缩放、看全图 | 拖动画布空白处、滚轮、Ctrl+0 |
+| 平移、缩放、看全图 | 右键拖动或空格＋左键拖动，滚轮缩放，Ctrl+0 看全图 |
 | 调整分支 | 拖到另一个节点中间可改变上级。支持手动摆放的结构可按住 Shift 拖到空白处转成自由主题。Esc 取消。 |
-| 多选 | Ctrl 点击节点，或按住 Shift 在空白处框选 |
+| 多选 | 左键拖空白处框选，Ctrl 可追加，Ctrl+A 全选 |
 | 查找和替换 | Ctrl+F 可跨画布查找，支持搜索备注。替换仅作用于当前画布标题。 |
 | 撤销、重做 | Ctrl+Z、Ctrl+Y |
 | 打开、保存副本 | Ctrl+O、Ctrl+S |
 | 演示 | F8 开始，方向键切换，Esc 退出 |
 
 ## 常见问题
+
+**从旧版升级后，为什么左键拖空白处出现了选框？**
+
+2.9.2 默认用左键框选。在画布右下角点「平移」就可以像以前那样用左键拖图。拖动中按 Esc 能取消这次操作。
 
 **能直接用 XMind 打开吗？**
 
