@@ -6,6 +6,8 @@
   "version": "2.9.2",
   "scripts": {
     "package:source": "node package-source.mjs",
+    "build:mac": "npm run build && python3 mac/package.py && python3 mac/verify.py",
+    "test:mac": "node --test mac/files.test.mjs mac/chat.test.mjs mac/chat-native.test.mjs && node macInput.test.mjs && node mac/preview.test.mjs",
     "build": "tsc --noEmit && node build.mjs",
     "test": "node check-layout.mjs && node test.mjs && node gestures.mjs && node sheet.mjs && node rich.test.mjs --browser && node import25.test.mjs && node commerce.test.mjs && node editor25.test.mjs && node commerce-flow.mjs && node metrics.test.mjs && node excel28.test.mjs --browser && node import-ui28.mjs && node insights.test.mjs && node workspace28.test.mjs && node regression29.test.mjs && node typography29.mjs --browser && node drag29.test.mjs && node ai29.test.mjs && node ai-ui29.mjs && node ai-large29.mjs && node persistence291.test.mjs && node release291.test.mjs && node levels292.test.mjs && node gesture292.test.mjs && node editor292.test.mjs && node package-source.test.mjs"
   },

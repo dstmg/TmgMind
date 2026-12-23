@@ -1,14 +1,15 @@
 import { gzipSync } from 'node:zlib'
 import { build, transform } from 'esbuild'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+const target = ['chrome110', 'safari16']
 const control = await transform(readFileSync('yz-controls.js', 'utf8') + '\nwindow.YzControls=YzControls;', {
   minify: true,
   charset: 'utf8',
-  target: 'chrome110',
+  target,
   format: 'iife',
 })
 const viz = await transform(readFileSync('yz-viz.js', 'utf8'), {
-  target: 'chrome110',
+  target,
   minify: true,
   charset: 'utf8',
   format: 'iife',
@@ -29,7 +30,7 @@ const r = await build({
   minify: true,
   charset: 'utf8',
   write: false,
-  target: 'chrome110',
+  target,
   define: {
     TMGMIND_LICENSE: JSON.stringify(readFileSync('LICENSE', 'utf8').trim()),
     AUTHOR_WECHAT: JSON.stringify(contactImage('author-wechat')),
@@ -70,7 +71,7 @@ writeFileSync(
         ]
           .map((name) => readFileSync(name, 'utf8'))
           .join('\n'),
-        { loader: 'css', charset: 'utf8', minify: true, target: 'chrome110' },
+        { loader: 'css', charset: 'utf8', minify: true, target },
       )
     ).code +
     '</style><div id="root"></div><script>' +

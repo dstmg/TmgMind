@@ -112,7 +112,7 @@ const statusMessages: Record<number, string> = {
   504: '模型服务等待超时，请稍后重试。',
 }
 
-function checkStatus(response: Response) {
+function checkStatus(response: Pick<Response, 'status' | 'redirected' | 'ok'>) {
   const s = response.status
   if (response.redirected || (s >= 300 && s < 400)) throw Error('已拒绝重定向，请填写最终接口地址。')
   if (!response.ok)
@@ -150,13 +150,58 @@ async function readAnswer(response: Response, key: string) {
   } catch {
     throw Error(invalid)
   }
-  if (choice?.finish_reason === 'length') throw Error('回复超出模型输出上限，请分次提问。')
-  if (choice?.finish_reason === 'content_filter') throw Error('服务未返回内容，请调整问题。')
-  const content = choice?.message?.content
+  return checkedContent(choice?.message?.content, choice?.finish_reason, key)
+}
+
+function checkedContent(content: unknown, reason: unknown, key: string) {
+  const invalid = '未收到有效的文本回复，请检查模型与接口格式。'
+  if (reason === 'length') throw Error('回复超出模型输出上限，请分次提问。')
+  if (reason === 'content_filter') throw Error('服务未返回内容，请调整问题。')
   if (typeof content !== 'string' || !content.trim()) throw Error(invalid)
   if (key.length >= 8 && content.includes(key)) throw Error(invalid)
-  if (content.length > 12000) throw Error(tooLarge)
+  if (content.length > 12000) throw Error('回复过长，请缩小问题范围。')
   return content.trim()
+}
+
+type MacReply = { status: number; content?: string; reason?: string }
+type MacChat = {
+  postMessage(request: { id: string; key: string; envelope: string } | { cancel: string }): Promise<MacReply>
+}
+const host = globalThis as typeof globalThis & {
+  __TMG_MAC__?: boolean
+  webkit?: { messageHandlers?: { tmgChat?: MacChat } }
+}
+let chatID = 0
+
+// Native failures must never result in a second request via fetch.
+async function macAnswer(envelope: string, key: string, signal: AbortSignal) {
+  const bridge = host.webkit?.messageHandlers?.tmgChat
+  if (!bridge) throw Error('Mac 版 AI 连接未就绪，请重新打开应用。')
+  const id = String(++chatID)
+  let abort: () => void = () => {}
+  let result: MacReply
+  try {
+    result = await new Promise<MacReply>((resolve, reject) => {
+      abort = () => {
+        reject(new DOMException('已取消请求。', 'AbortError'))
+        // Do not wait for the network task or for a closing web view.
+        try {
+          void bridge.postMessage({ cancel: id }).catch(() => {})
+        } catch {
+          // The frame may have been destroyed before WebKit accepted cancellation.
+        }
+      }
+      signal.addEventListener('abort', abort, { once: true })
+      bridge.postMessage({ id, key, envelope }).then(resolve, reject)
+    })
+  } catch {
+    throw Error('连接模型服务失败，请检查网络和服务地址。')
+  } finally {
+    signal.removeEventListener('abort', abort)
+  }
+  const status = Number.isInteger(result?.status) ? result.status : 502
+  checkStatus({ status, ok: status === 200, redirected: false })
+  return checkedContent(result.content, result.reason, key)
 }
 
 export async function askAI(
@@ -178,6 +223,7 @@ export async function askAI(
   if (!key && !isLocal(api)) throw Error('请填写 API Key。')
   if (key && (!/^[\x21-\x7e]+$/.test(key) || key.includes(',') || key.length > 2048))
     throw Error('请检查 API Key 格式。')
+  const mac = host.__TMG_MAC__ === true
   const desktop = globalThis.location?.origin === 'https://editor.tmgmind.invalid'
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (desktop) headers['X-Tmg-Chat'] = '1'
@@ -188,7 +234,7 @@ export async function askAI(
     stream: false,
     ...(api.origin === official ? { thinking: { type: 'disabled' } } : {}),
   }
-  const body = JSON.stringify(desktop ? { url, payload } : payload)
+  const body = JSON.stringify(mac || desktop ? { url, payload } : payload)
   if (new TextEncoder().encode(body).length > maxBodyBytes)
     throw Error('请求过大，请缩小导图范围或新建对话。')
   const controller = new AbortController()
@@ -200,6 +246,11 @@ export async function askAI(
   }, 90000)
   signal.addEventListener('abort', abort, { once: true })
   try {
+    if (mac) {
+      const answer = await macAnswer(body, key, controller.signal)
+      if (controller.signal.aborted) throw cancelled()
+      return answer
+    }
     const response = await fetch(desktop ? '/api/chat' : url, {
       method: 'POST',
       headers,

@@ -4,6 +4,10 @@
 
 **[下载 Windows 便携版（约 707 KB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2-Windows-x64.zip)　｜　[下载离线网页版（约 950 KB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2.html)　｜　[下载通勤杯复盘示例](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-demo.tmg.json)**
 
+**[下载 Mac 预览版（约 481 KiB）](https://github.com/dstmg/TmgMind/releases/download/v2.9.2-mac-preview.1/TmgMind-2.9.2-macOS-universal-preview.zip)　｜　[Mac 试用说明](https://github.com/dstmg/TmgMind/releases/tag/v2.9.2-mac-preview.1)　｜　[Mac 离线网页版](https://github.com/dstmg/TmgMind/releases/download/v2.9.2-mac-preview.1/TmgMind-2.9.2-offline.html)**
+
+> **Mac 版是预览版，还没在 Mac 真机上测试过。** 面向 macOS 13 及以上，Apple 芯片和 Intel 电脑用同一个包。只有本地临时签名，尚未取得 Apple Developer ID 签名和苹果公证。若系统拦截，请保留安全设置，先用 Chrome 或 Edge 打开上面的 Mac 离线网页版。
+
 [2.9.2 预览版 · 大图拖动优化](https://github.com/dstmg/TmgMind/releases/tag/v2.9.2) · 支持 XMind 导入导出 · 可选 DeepSeek 和自定义模型 · [全部版本](https://github.com/dstmg/TmgMind/releases) · [使用手册](docs/guide.md) · [反馈问题](https://github.com/dstmg/TmgMind/issues)
 
 我是电商腿毛哥，做了 15 年电商。之前有朋友加我微信，问我用的思维导图在哪里下载。找了一圈，很多软件要收费，能直接拿来算推广投产、做店铺复盘的又很少。人家本来只想要个下载地址，结果我这个不懂代码的，自己折腾了一个出来。
@@ -17,12 +21,23 @@
 | 你想怎么用 | 下载和打开方式 |
 | --- | --- |
 | 在 Windows 电脑上长期用 | [Windows x64 便携版](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2-Windows-x64.zip) · **完整解压**，双击 `TmgMind2.exe`。保留同目录的 DLL 文件。 |
-| 先试试，或者不用 Windows | [单文件 HTML](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2.html) · 保存到电脑，用桌面版 Chrome 或 Edge 打开。日常编辑、表格分析和文件转换可离线使用。 |
-| 想照着下面的截图操作 | [通勤杯推广复盘](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-demo.tmg.json) · 打开软件，按 **Ctrl+O** 选择下载好的示例。里面都是模拟数据，可以放心改。 |
+| 在 Mac 上帮忙试用 | [Mac 预览版 ZIP](https://github.com/dstmg/TmgMind/releases/download/v2.9.2-mac-preview.1/TmgMind-2.9.2-macOS-universal-preview.zip) · 完整解压，将 `TmgMind.app` 拖入「应用程序」再打开。[Mac 文件校验值](https://github.com/dstmg/TmgMind/releases/download/v2.9.2-mac-preview.1/SHA256SUMS.txt) |
+| 先试试网页编辑 | [单文件 HTML](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-2.9.2.html) · 保存到电脑，用桌面版 Chrome 或 Edge 打开。日常编辑、表格分析和文件转换可离线使用。 |
+| 想照着下面的截图操作 | [通勤杯推广复盘](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/TmgMind-demo.tmg.json) · Windows 按 **Ctrl+O**，Mac 按 **⌘O** 打开。里面都是模拟数据，可以放心改。 |
 
 Windows 版需要 .NET Framework 4.6.2 或更高版本和 Edge WebView2 运行时。日常使用无需安装 Node.js，也不用配置 AI。GitHub 的绿色 **Code → Download ZIP** 下载的是开发源码。想核对文件可以下载 [SHA256 校验值](https://github.com/dstmg/TmgMind/releases/download/v2.9.2/SHA256SUMS.txt)。
 
 > **保留一份自己的导图。** 按 Ctrl+S 保存可编辑的 `.tmg.json` 文件。浏览器清理缓存、移动 HTML 文件或更换电脑，都可能找不到原来的自动保存。Windows 2.9、2.9.1 和 2.9.2 共用本机缓存。升级前先另存副本，关掉旧版，再把新版解压到新文件夹。[旧版 2.9.1 下载](https://github.com/dstmg/TmgMind/releases/tag/v2.9.1)
+
+## 用 Mac 的朋友，帮我试试这几步
+
+先用上面的「通勤杯推广复盘」试，自己的导图记得留一份备份。
+
+1. 看看能不能正常打开，双击节点输几个中文字，试试触控板双指平移、捏合缩放。
+2. 按 **⌘S** 保存副本，退出后再用 **⌘O** 打开，看看刚改的内容还在不在。
+3. 按 **⇧⌘S** 导出 XMind，再导回来，看看分支和文字有没有变化。
+
+遇到问题，可以点左下角「联系作者」告诉我，或到 [Issues](https://github.com/dstmg/TmgMind/issues) 留言。带上 **macOS 版本、芯片型号、卡在哪一步**，有截图就更好了。请遮住店铺数据、客户信息和 API Key。
 
 ## 从一张导图开始
 
@@ -178,6 +193,8 @@ Windows 版需要 .NET Framework 4.6.2 或更高版本和 Edge WebView2 运行�
 整份导图最多 6,500 个节点，导图文件上限 96 MB，单次插入的图片或附件上限 24 MB。表格文件最多 32 MB、96 列。更多格式、计算方法和限制见[详细手册](docs/guide.md)。
 
 ## 给开发者
+
+Mac 预览版与 Windows 2.9.2 共用编辑器，采用系统 WebKit。已在 Windows 环境完成交叉编译和 WebKit 模拟测试。[Mac 构建、测试和当前限制](mac/README.md)。
 
 项目使用 React、TypeScript 和 SVG。Windows 版用 .NET Framework 和 WebView2 承载同一个离线页面。用 Node.js 24 在仓库根目录执行以下命令，测试时需要 Chrome。
 

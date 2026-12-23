@@ -6,6 +6,7 @@ export async function connect() {
       const req = indexedDB.open('TmgMind29', 1)
       req.onupgradeneeded = () => req.result.createObjectStore('docs')
       req.onsuccess = () => ok(req.result)
+      req.onblocked = () => fail(new Error('导图缓存正在被占用'))
       req.onerror = () => fail(req.error)
     })
   } catch {}

@@ -2,7 +2,7 @@
   box-sizing: border-box;
 }
 :root {
-  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
   color: #24324a;
   --blue: #2776f5;
   --border: #e5eaf1;

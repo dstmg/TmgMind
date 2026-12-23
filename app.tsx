@@ -1,5 +1,7 @@
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { setMapLevel } from './levels292'
+import { isMac, macTrackpad, shortcut } from './macInput'
+import { macApp, downloadName, saveMacFile } from './macFiles'
 import { FontPanel292 } from './FontPanel292'
 import {
   applyFont,
@@ -141,7 +143,7 @@ function Actions({ items }: { items: Action[] }) {
         <button key={name} disabled={disabled} onClick={cb}>
           <Icon size={16} />
           <span className="menu-label29">{name}</span>
-          {key && <small>{key}</small>}
+          {key && <small>{shortcut(key)}</small>}
         </button>
       ))}
     </>
@@ -308,6 +310,10 @@ function App() {
       relation: number
     } | null>(null)
   const selectedIds = useMemo(() => new Set([sel, ...multi]), [sel, multi])
+  useEffect(() => {
+    if (isMac && svg.current)
+      return macTrackpad(svg.current, mov, () => !!(grab.current || drag.current || marquee.current))
+  }, [])
   const [rect, setRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null)
   const [edge, setEdge] = useState(0)
   const scoped = scope ? nodes.find((n) => n.id === scope) : undefined
@@ -620,7 +626,7 @@ function App() {
       requestAnimationFrame(() => {
         if (all(d.root).length > 65) {
           mov({ x: d.k === 0 ? 160 : wh.w / 2, y: wh.h / 2, z: 0.85 })
-          say('已按可读比例打开，按 Ctrl+0 查看全图')
+          say(shortcut('已按可读比例打开，按 Ctrl+0 查看全图'))
         }
       })
     } catch (e) {
@@ -710,7 +716,7 @@ function App() {
       return
     }
     const group = selectedRange()
-    if (!group) return say('请按住 Ctrl 选择同一父主题下的分支')
+    if (!group) return say(shortcut('请按住 Ctrl 选择同一父主题下的分支'))
     const index =
       group.parent.boundaries?.findIndex(
         (b) => b.ids.length === group.ids.length && b.ids.every((id) => group.ids.includes(id)),
@@ -1344,7 +1350,7 @@ function App() {
       (every ? '全部画布' : '当前画布') +
         '已应用' +
         (style ? '作者推荐样式' : fontLabel(font)) +
-        ' · Ctrl+Z 可撤销',
+        shortcut(' · Ctrl+Z 可撤销'),
     )
   }
   function typedTopic(label: string): Topic {
@@ -1368,7 +1374,7 @@ function App() {
       undo.current.push({ doc: d, resetChat: false, refit: all(d.root).length <= 65 })
       set(formatted)
       fitNext((v) => v + 1)
-      say('已套用' + fontLabel(pref.font) + ' · Ctrl+Z 恢复导入时的字体')
+      say('已套用' + fontLabel(pref.font) + shortcut(' · Ctrl+Z 恢复导入时的字体'))
     } else {
       const missing = sheetsOf(d).some((p) => all(p.root).some((n) => n.font && !fontAvailable(n.font)))
       if (missing || (external && pref.imported))
@@ -1377,6 +1383,11 @@ function App() {
     }
   }
   function download(data: Blob, suffix: string) {
+    if (macApp) {
+      void saveMacFile(data, downloadName(root.t, suffix), say)
+      menu('')
+      return
+    }
     const a = document.createElement('a')
     a.href = URL.createObjectURL(data)
     a.download = (root.t.replace(/[\\/:*?"<>|]/g, '_').slice(0, 75) || '导图') + suffix
@@ -1434,25 +1445,37 @@ function App() {
       url = URL.createObjectURL(data)
     i.onload = () => {
       const c = document.createElement('canvas'),
-        scale = Math.min(2, 7000 / Math.max(i.width, i.height))
+        scale = Math.min(2, 7000 / Math.max(i.width, i.height),
+          isMac ? Math.sqrt(16000000 / (i.width * i.height)) : Infinity)
       c.width = i.width * scale
       c.height = i.height * scale
-      const cx = c.getContext('2d')!
+      const cx = c.getContext('2d')
+      if (!cx) {
+        URL.revokeObjectURL(url)
+        return say('无法创建图片画布，请用 SVG')
+      }
       cx.fillStyle = palette[6]
       if (format !== 'transparent') cx.fillRect(0, 0, c.width, c.height)
       cx.drawImage(i, 0, 0, c.width, c.height)
       URL.revokeObjectURL(url)
       const type = format === 'transparent' ? 'png' : format
       c.toBlob(
-        (v) =>
-          v
-            ? download(v, format === 'transparent' ? '-透明底.png' : type === 'jpeg' ? '.jpg' : '.' + type)
-            : say('图片太大，请用 SVG'),
+        (v) => {
+          if (!v) return say('图片太大，请用 SVG')
+          if (type === 'webp' && v.type === 'image/png') {
+            say('当前系统不支持导出 WebP，已改用 PNG')
+            return download(v, '.png')
+          }
+          download(v, format === 'transparent' ? '-透明底.png' : type === 'jpeg' ? '.jpg' : '.' + type)
+        },
         'image/' + type,
         0.94,
       )
     }
-    i.onerror = () => say('导出失败')
+    i.onerror = () => {
+      URL.revokeObjectURL(url)
+      say('导出失败')
+    }
     i.src = url
   }
   function openImport(mode: Mode, input?: string | File, image?: File) {
@@ -1486,7 +1509,7 @@ function App() {
     if (!ok) return false
     multiple([])
     select(id)
-    say('已添加 ' + labels.length + (asTasks ? ' 项待办' : ' 个子主题') + '，Ctrl+Z 可撤销')
+    say('已添加 ' + labels.length + (asTasks ? ' 项待办' : ' 个子主题') + shortcut('，Ctrl+Z 可撤销'))
     return true
   }
   function insert(items: Topic[], sheet = false, title = '导入内容') {
@@ -1547,7 +1570,7 @@ function App() {
     setHand(false)
     if (list.length > 65) {
       requestAnimationFrame(() => mov({ x: sheet || doc.k === 0 ? 150 : wh.w / 2, y: wh.h / 2, z: 0.85 }))
-      say('已加入 ' + list.length + ' 个节点 · Ctrl+0 查看全图')
+      say('已加入 ' + list.length + shortcut(' 个节点 · Ctrl+0 查看全图'))
     } else {
       requestAnimationFrame(fit)
       say('已加入 ' + list.length + ' 个节点，可撤销')
@@ -1671,7 +1694,7 @@ function App() {
         if (e.key !== 'Tab' && e.key !== 'Enter') e.preventDefault()
         return
       }
-      if (box28 || e.isComposing || edit) return
+      if (box28 || e.isComposing || e.keyCode === 229 || edit) return
       if (e.defaultPrevented || document.querySelector('.yz-pop,dialog[open]')) return
       if (request) {
         if (e.key === 'Escape') setImport(null)
@@ -1777,7 +1800,11 @@ function App() {
         }
         return
       }
-      if (e.key === 'Delete') rel >= 0 ? removeRelation() : remove()
+      if (e.key === 'Delete' || (isMac && e.key === 'Backspace' && !e.altKey)) {
+        e.preventDefault()
+        if (isMac && e.repeat) return
+        rel >= 0 ? removeRelation() : remove()
+      }
       if (e.key === 'F2' && target) editing(sel)
       if (e.key === ' ') {
         e.preventDefault()
@@ -1960,7 +1987,7 @@ function App() {
   const tools: Action[] = [
     ['子主题', SquarePlus, () => add(), false, 'Tab'],
     ['同级主题', GitBranch, () => add(1), !target || target === root, 'Enter'],
-    ['自由主题', Move, () => free(), false, 'Insert'],
+    ['自由主题', Move, () => free(), false, isMac ? '双击空白' : 'Insert'],
     ['关联线', Waypoints, beginLink],
     ['插入', PlusSquare, () => toggle('insert')],
     ['外框', SquareDashed, frame, !target],
@@ -2250,10 +2277,10 @@ function App() {
           <button title="打开 XMind / 本地导图" onClick={() => file.current?.click()}>
             <FolderOpen />
           </button>
-          <button title="撤销 Ctrl Z" disabled={!undo.current.length} onClick={() => history()}>
+          <button title={shortcut('撤销 Ctrl Z')} disabled={!undo.current.length} onClick={() => history()}>
             <Undo2 />
           </button>
-          <button title="重做 Ctrl Y" disabled={!redo.current.length} onClick={() => history(false)}>
+          <button title={shortcut('重做 Ctrl Y')} disabled={!redo.current.length} onClick={() => history(false)}>
             <Redo2 />
           </button>
         </div>
@@ -2312,7 +2339,7 @@ function App() {
           )}
         </section>
         <section className="exports">
-          <button title="保存副本 Ctrl S" onClick={save}>
+          <button title={shortcut('保存副本 Ctrl S')} onClick={save}>
             <Save size={19} />
           </button>
           <button title="切换右侧面板" className="settings" onClick={() => R(right ? '' : '配色')}>
@@ -2566,6 +2593,7 @@ function App() {
           }}
           onWheel={(e) => {
             if (
+              isMac ||
               grab.current ||
               drag.current ||
               marquee.current ||
@@ -3098,7 +3126,7 @@ function App() {
             <div className="yz-ui pointer292">
               <div className="yz-segment" role="group" aria-label="左键操作">
                 <button
-                  title="框选节点 · 左键拖空白，Ctrl 追加，右键或按住空格拖动平移"
+                  title={shortcut('框选节点 · 左键拖空白，Ctrl 追加，右键或按住空格拖动平移')}
                   aria-label="框选"
                   aria-pressed={!hand}
                   onClick={() => choosePanMode(false)}
@@ -3134,7 +3162,7 @@ function App() {
               <Plus />
             </button>
             <i />
-            <button title="适应画布 Ctrl 0" onClick={fit}>
+            <button title={shortcut('适应画布 Ctrl 0')} onClick={fit}>
               <Scan />
             </button>
             <button title={wide ? '退出专注' : '专注模式'} onClick={() => W(!wide)}>
@@ -3651,16 +3679,17 @@ function App() {
                   <button
                     className="new"
                     onClick={() =>
-                      navigator.clipboard
+                      navigator.clipboard ? navigator.clipboard
                         .writeText(text.trim())
                         .then(() => say('已复制链接'))
-                        .catch(() => say('请选择文字后按 Ctrl+C 复制'))
+                        .catch(() => say(shortcut('请选择文字后按 Ctrl+C 复制')))
+                      : say(shortcut('请选择文字后按 Ctrl+C 复制'))
                     }
                   >
                     复制链接
                   </button>
                 )}
-                {location.protocol === 'file:' &&
+                {location.protocol === 'file:' && !macApp &&
                   modal === '超链接' &&
                   /^https?:\/\/[^\s]+$/i.test(text.trim()) && (
                     <button
@@ -3710,8 +3739,9 @@ function App() {
                   ['编辑文字', '双击 / F2'],
                   ['移动分支', '拖至新父节点'],
                   ['调整同级顺序', 'Alt + ↑ / ↓'],
-                  ['移动画布', '右键拖动 / 空格 + 左键拖动'],
-                  ['自由主题', '双击空白 / Insert'],
+                  ['移动画布', isMac ? '双指滑动 / 空格 + 拖动' : '右键拖动 / 空格 + 左键拖动'],
+                  ...(isMac ? [['缩放画布', '双指捏合 / ⌘ + 滚轮'], ['删除分支', 'Delete（⌫）']] : []),
+                  ['自由主题', isMac ? '双击空白' : '双击空白 / Insert'],
                   ['插入图片', '拖放 / Ctrl + V'],
                   ['框选节点', '左键拖空白，平移模式下加 Shift'],
                   ['追加选择', 'Ctrl + 单击或框选'],
@@ -3729,7 +3759,7 @@ function App() {
                 ].map(([a, b]) => (
                   <label key={a}>
                     {a}
-                    <kbd>{b}</kbd>
+                    <kbd>{shortcut(b)}</kbd>
                   </label>
                 ))}
               </>

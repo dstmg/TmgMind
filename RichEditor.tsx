@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { shortcut } from './macInput'
 import { Bold, Italic, Underline, RemoveFormatting, Check, X } from 'lucide-react'
 import { nodeFontFamily, nodeSize, nodeWeight, type Topic } from './layout'
 import { applyStyle, pieces, remapRuns, type Run, type RunStyle } from './rich'
@@ -173,7 +174,7 @@ export function RichEditor({
             disabled={disabled}
             aria-label={name}
             aria-pressed={active(key)}
-            title={name + '  Ctrl+' + hotkey}
+            title={name + '  ' + shortcut('Ctrl+' + hotkey)}
             onClick={() => format({ [key]: !active(key) })}
           >
             <Icon size={16} />

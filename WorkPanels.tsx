@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { shortcut } from './macInput'
 import {
   ChevronRight,
   ChevronDown,
@@ -152,7 +153,7 @@ export function Outline({
                   e.preventDefault()
                   e.stopPropagation()
                   command(
-                    e.key === 'Enter' && (e.ctrlKey || n === root)
+                    e.key === 'Enter' && (e.ctrlKey || e.metaKey || n === root)
                       ? 'inside'
                       : e.key === 'Tab' && e.shiftKey
                         ? 'outdent'
@@ -166,7 +167,7 @@ export function Outline({
         ))}
       </div>
       <div className="ol-hint">
-        Enter 同级 · Ctrl + Enter 下级
+        {shortcut('Enter 同级 · Ctrl + Enter 下级')}
         <br />
         Tab 缩进 · Shift + Tab 提升
       </div>

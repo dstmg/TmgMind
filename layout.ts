@@ -168,7 +168,9 @@ export const captionSize = 13
 export const captionStep = 19
 export function nodeFontFamily(font?: string) {
   const stack = 'Arial, "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif'
-  return font && font !== 'Arial' ? '"' + font + '", ' + stack : stack
+  const fallback = font === '宋体' ? '"Songti SC", ' : font === '楷体' ? '"Kaiti SC", STKaiti, ' :
+    font === '黑体' ? '"Heiti SC", ' : ''
+  return font && font !== 'Arial' ? '"' + font + '", ' + fallback + stack : stack
 }
 export const nodeSize = (t: Topic, depth: number) => t.size ?? [22, 17][depth] ?? 15
 export const nodeWeight = (t: Topic, depth: number, run?: Run) =>

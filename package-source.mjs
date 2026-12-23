@@ -6,6 +6,21 @@ import { zipSync, unzipSync } from 'fflate'
 
 // 新增可公开的源码、测试或说明时在这里逐项登记，不扫描工作区或构建目录。
 const extraFiles = [
+  'macInput.ts',
+  'macInput.test.mjs',
+  'macFiles.ts',
+  'mac/Chat.m',
+  'mac/ChatFoundation.h',
+  'mac/Desktop.h',
+  'mac/Main.m',
+  'mac/使用说明.txt',
+  'mac/package.py',
+  'mac/verify.py',
+  'mac/chat.test.mjs',
+  'mac/chat-native.test.mjs',
+  'mac/preview.test.mjs',
+  'mac/files.test.mjs',
+  'mac/README.md',
   'FontPanel292.tsx',
   'fonts292.ts',
   'editor292.css',
